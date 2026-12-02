@@ -58,8 +58,8 @@ For each method, we must consider the parameterization of the categorical predic
 |---|---|---|---|---|---|
 | Reference cell | $K-1$ | mean of the reference level, $\mu_{\text{ref}}$ | level $k$ minus the reference, $\mu_k - \mu_{\text{ref}}$ | level $k$ equals the reference | Penalties shrink levels toward the reference, so results depend on which level is chosen as the reference. |
 | Cell means | $K$ | none (dropped) | the mean of level $k$, $\mu_k$ | level $k$ has mean zero | With an intercept or several factors the columns are collinear and not identifiable. A regularization method is used where its penalty term  picks one solution. |
-| Unweighted average | $K-1$ | unweighted average of the level means, $\frac{1}{K}\sum_k \mu_k$ | level $k$ minus that average | level $k$ equals the average of the level means | Constraint: $\sum_k \beta_k = 0$. The omitted level's effect is $-\sum_{k<K}\beta_k$, so it is not penalized directly. |
-| Weighted average (weighted effect coding) | $K-1$ | overall mean of the data (levels weighted by sample size $n_k$) | level $k$ minus the overall mean | level $k$ equals the overall mean | Constraint: $\sum_k n_k \beta_k = 0$. The coding depends on the observed level counts $n_k$, so it changes from dataset to dataset. |
+| Unweighted average (deviation parameterization) | $K-1$ | unweighted average of the level means, $\frac{1}{K}\sum_k \mu_k$ | level $k$ minus that average | level $k$ equals the average of the level means | Constraint: $\sum_k \beta_k = 0$. The omitted level's effect is $-\sum_{k<K}\beta_k$, so it is not penalized directly. |
+| Weighted average (deviation from the population mean) | $K-1$ | overall mean of the data (levels weighted by sample size $n_k$) | level $k$ minus the overall mean | level $k$ equals the overall mean | Constraint: $\sum_k n_k \beta_k = 0$. The coding depends on the observed level counts $n_k$, so it changes from dataset to dataset. |
 
 ### Visualizations:
 Visuals to comapre performance of each method can include:
@@ -129,6 +129,8 @@ data.head()
 
 ```
 
+**Notes:** We assume that each level has equal probability of being drawn with probability $1/K$ wher $K$ is the number of levels. With equal probabilities the unweighted and weighted averages agree in expectation. So for example, for $X_1$, rng.integers(1, 4, size=n) draws from $\{1, 2, 3\}$, and each draw is level 1, 2, or 3 with probability $1/3$ each.
+
 ```{python}
 # Display only: how the truth differs from the noise (NOTE: the methods never see this table)
 truth_vs_noise = pd.DataFrame({
@@ -143,10 +145,11 @@ truth_vs_noise.head().round(2)
 A single simulated dataset has $\text{N} = 200$ observations so it hav 200 rows. Each row gets its own independent noise draw $\epsilon \sim N(0,1)$
 
 This dataset will be simulated 500 times. So across 500 simulated datasets:
+
 * Observations (rows): 200 rows × 500 = 100,000 rows
 * Noise values ($\epsilon$): 100,000 (one per row)
 
-::: {.callout-note title="Understadning the Model"}
+::: {.callout-note title="Understanding the Model"}
 Each $I_{(X_2 \in \{level\})}$ is an indicator variable equals 1 if the condition inside is true for that row and 0 otherwise. 
 
 | Indicator | Equals 1 when... | Levels of $X_2$ covered | Equivalent in dummy variables ($D_k = I(X_2 = k)$) | $\beta$ Coefficient (true effect) |
@@ -162,23 +165,580 @@ $\epsilon \sim N(0,1)$ represents the noise in the data where each row of a give
 
 * **Mean 0:** means the noise has no systematic push. It's positive about as often as it's negative, so it doesn't change a level's true average. It only scatters individual rows around it.
 * **Standard deviation 1:** sets the typical size of the scatter. About 68% of draws land within ±1 and about 95% within ±2
-
 :::
 
-### Method 1 - Ordinary Lasso:
+## Method 1 - Ordinary Lasso:
 
-#### Step 1: Regularize Using Ordinary Lasso
+The **lasso** (Least Absolute Shrinkage and Selection Operator) uses the $L_1$ penalty (norm). Its objective function is given by:
 
-#### Step 2: Parameterize the Ordinary Lasso
+$$
+\hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j|
+$$ {#eq-lasso}
 
-#### Step 3: Tune Parameters for Ordinary Lasso 
+* $\lambda$ is the penatly tuning parameter which controls how heavily the penalty is applied to the coefficients.
 
-#### Step 4: Fit Ordinary Lasso for a Single Simulated Dataset
+    - **$\lambda=0$:** No shrinkage of $\beta$ coefficients towards/exactly zero. 
+    - **Small $\lambda$:** Mild shrinkage of $\beta$ coefficients towards/exactly zero. Most Coefficients non=zero.
+    - **Large $\lambda$:** Strong shrinkage of $\beta$ coefficients to be towards/exactly zero. 
+    - **very large $\lambda$:** Strong shrinkage of $\beta$ all coefficients set to be exactly zero except fro the intercept coefficient $\beta_0$.
 
-#### Step 5: Fit Ordinary Lasso for a 500 Simulated Datasets
+The regularization method which will be used is the Ordinary Lasso. The ordinary lasso will serve as a benchmark and will be compared with regularization method 2 and regularization method 3. Lasso is an appropriate choice for the benchmark because the truth is sparse in $X_1$ and $X_3$, meaning $X_1$ and $X_3$ had no effect on the model since these predictors were dropped out of the model. Therefore, Lasso is a natural choice when considering variable selection. Lasso penalizes $\beta$ coefficients, where certain coefficients are shrunk exactly to zero.
 
-#### Step 6: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets
+::: {.callout-note title="Limitations of Ordinary Lasso"}
+**No Category Fusion Behavior**
 
-### Method 2 - ...:
+Lasso does not penalize the differences between levels for a given categorical variable. Recall, in the truth we know levels 2 and 3 have the same true average of 1.0 and therefore, are equal. For example the difference between levels $\beta_2 - \beta_3 = 0$. This can be described using categiory fusion. Therefore, since Lasso does not exhibit this prooperty, it acts as a baseline to see the effects of a fusion method. 
 
-### Method 3 - ...:
+**No Grouping Effect**
+
+Lasso arbitarily sets coefficients of a given categorical variable to be exactly zero but not all the coefficients of that variable. Therefore, only part of a categorical variable may be kept or removed from the model rather than the entire variables being kept or removed from the model. Other methods such as Group Lasso which exhibits a grouping effect may be a better choice. 
+:::
+
+### Step 1: Parameterize the Ordinary Lasso
+
+An appropriate parameterization choice for the model using the ordinary lasso is the **Unweighted Average (Deviation Parameterization)**. 
+
+#### Why Deviation Parameterization?
+
+Other parameterization methods such as Reference Cell causes the penalty in Lasso regression to shrink levels towards a level we pick. Without knowing the truth, chossing the level to shrink towards is an arbitrary decision. However, using Deviation Parameterization allows the lasso penalty to shrink levels towards the unweighted average of the level means (global mean). 
+
+This was chosen over weighted average deviation parameterization because in the data generation model, it was specified that every level has equal probability of being drawn. so, no level is more common than another. In weighted average deviation parameterization, the number of level occurances for a specific categorical variable can impact the overall mean of the levels. Howver, by specifying that the levels are drawn from a uniform distribution, each has equal probability which means that one level will not outweigth another level. So, we can use unweighted average. 
+
+#### Mathematical Derivation of Unweighted Average Deviation Parameterization 
+
+::: {.callout-note title="Deriving Features for Parameterization"}
+
+$K$ represents the number of levels of a caetgorical variable as well as the level which is omitted. The categorical variable gets $K-1$ columns $D_j = I_j - I_K$ where $j=1,2,3,\cdots,K-1$ is the index of a level of a categorical variable and can be represented as:
+
+$$D_j = I_j - I_K = \begin{cases} \phantom{-}1-0=1 & \text{if } X = \text{j} \\ 0-1=-1 & \text{if } X = \text{K} \\ \phantom{-}0-0=0 & \text{if } X ≠ \text{j} \text{ and } \text{X} ≠ \text{K} \end{cases}$$
+
+* $I_j$ is the indicator for level $j$.
+* $I_K$ is the indicator for the omitted level.
+
+**Example for categorical predictor $X_2$: has $K = 10$ levels:**
+
+$j$ runs over $1, 2, \dots, 9$. Each value of $j$ gets its own column $D_j$ and its own coefficient $\alpha_j$.
+$K = 10$ is the omitted level. It gets no column of its own. Instead, it is the level coded $-1$ in every column.
+
+So $D_3$ is the column for level 3:
+
+$$D_3 = I_3 - I_{10} = \begin{cases} \phantom{-}1 & \text{if } X_2 = 3 \\ -1 & \text{if } X_2 = 10 \\ \phantom{-}0 & \text{otherwise (levels 1, 2, 4–9)} \end{cases}$$
+For a single predictor, the model is
+
+$$
+E[y \mid x] = \alpha_0 + \alpha_1 D_1 + \alpha_2 D_2 + \cdots + \alpha_{K-1} D_{K-1}, \quad V[y \mid x] = \sigma^2 .
+$$ {#eq-deviation-model-sing-pred}
+
+This can be expressed in terms of the indicators of the levels $I_j$ and $I_K$
+
+$$
+E[y \mid x] = \alpha_0 + \alpha_1 (I_1 - I_K) + \alpha_2 (I_2 - I_K) + \cdots + \alpha_{K-1} (I_{K-1} - I_K), \quad V[y \mid x] = \sigma^2 .
+$$ {#eq-deviation-model-sing-pred-ind}
+
+The level means are therefore
+
+$$
+\begin{aligned}
+E[y \mid x = 1] &= \alpha_0 + \alpha_1 \\
+E[y \mid x = 2] &= \alpha_0 + \alpha_2 \\
+E[y \mid x = 3] &= \alpha_0 + \alpha_3 \\
+&\;\;\vdots \\
+E[y \mid x = j] &= \alpha_0 + \alpha_j, \quad j = 1, \dots, K-1 \\
+E[y \mid x = K] &= \alpha_0 - \alpha_1 - \alpha_2 - \cdots - \alpha_{K-1}.
+\end{aligned}
+$$
+
+Summing the $K$ level means gives $K\alpha_0$, so
+$$
+\begin{aligned}
+\sum_{v=1}^{K}E[y \mid x = j] &= K\alpha_0\\
+\alpha_0 &= \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v] \\
+\alpha_j &= E[y \mid x = j] - \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v].
+\end{aligned}
+$$ {#eq-average-of-level-means}
+
+The intercept is the simple average of the level means, each $\alpha_j$ is level $j$'s mean minus the average of all level means (global mean). So, $\sum_{k=1}^{K}\alpha_k = 0$. $\sum_{v=1}^{K}$ in the formula for $\alpha_0$ uses $v$ as a dummy index that runs over all $K$ levels, including the omitted one, to compute the average.
+
+**Model for Simulation 1:**
+
+With $X_1$ ($k=3$ levels and $k-1=2$ deviation columns), $X_2$ ($k=10$ levels and $k-1=9$ deviation column) and $X_3$ ($k=20$ levels and $k-1=19$ deviation column), the model has $2 + 9 + 19 = 30$ deviation columns:
+
+$$
+E[Y \mid X_1, X_2, X_3] = \alpha_0
+\underbrace{\sum_{j=1}^{2} \alpha^{(1)}_j D^{(1)}_{ij}}_{X_1} + \underbrace{\sum_{j=1}^{9} \alpha^{(2)}_j D^{(2)}_{ij}}_{X_2} + \underbrace{\sum_{j=1}^{19} \alpha^{(3)}_j D^{(3)}_{ij}}_{X_3}
+$$ {#eq-deviation-model-mult-pred}
+
+$$
+\begin{aligned}
+E[Y \mid X_1, X_2, X_3] ={}& \alpha_0 \\
+&+ \alpha^{(1)}_1 D^{(1)}_1 + \alpha^{(1)}_2 D^{(1)}_2 \\
+&+ \alpha^{(2)}_1 D^{(2)}_1 + \alpha^{(2)}_2 D^{(2)}_2 + \cdots + \alpha^{(2)}_9 D^{(2)}_9 \\
+&+ \alpha^{(3)}_1 D^{(3)}_1 + \alpha^{(3)}_2 D^{(3)}_2 + \cdots + \alpha^{(3)}_{19} D^{(3)}_{19} .
+\end{aligned}
+$$ {#eq-deviation-model-mult-pred-expand}
+
+$$
+\begin{aligned}
+E[Y \mid X_1, X_2, X_3] ={}& \alpha_0 \\
+&+ \alpha^{(1)}_1 \left(I^{(1)}_1 - I^{(1)}_{3}\right) + \alpha^{(1)}_2 \left(I^{(1)}_2 - I^{(1)}_{3}\right) \\
+&+ \alpha^{(2)}_1 \left(I^{(2)}_1 - I^{(2)}_{10}\right) + \alpha^{(2)}_2 \left(I^{(2)}_2 - I^{(2)}_{10}\right) + \cdots + \alpha^{(2)}_9 \left(I^{(2)}_9 - I^{(2)}_{10}\right) \\
+&+ \alpha^{(3)}_1 \left(I^{(3)}_1 - I^{(3)}_{20}\right) + \alpha^{(3)}_2 \left(I^{(3)}_2 - I^{(3)}_{20}\right) + \cdots + \alpha^{(3)}_{19} \left(I^{(3)}_{19} - I^{(3)}_{20}\right) .
+\end{aligned}
+$$ {#eq-deviation-model-mult-pred-ind}
+
+**Lasso Objective with Deviaiton Parameterization:**
+
+Writing $Z$ for the matrix of all 30 deviation columns and $\alpha$ for their coefficients, the lasso estimate (with the intercept left unpenalized) is
+
+$$
+\left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{lasso}}
+= \arg\min_{\alpha_0,\, \alpha} \; \lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 + \lambda \lVert \alpha \rVert_1 ,
+\qquad \lVert \alpha \rVert_1 = \sum_{j=1}^{2}\lvert\alpha^{(1)}_j\rvert + \sum_{j=1}^{9}\lvert\alpha^{(2)}_j\rvert + \sum_{j=1}^{19}\lvert\alpha^{(3)}_j\rvert .
+$$ {#eq-lasso-deviation}
+**Understanding the Z deviation design matrix of parameterized lasso function:**
+Each caetgorical variable $X_1$, $X_2$, and $X_3$, gets a corresponding block of columns in deviation design matrix Z. In Simulation 1, $n = 200$, so $Z$ is $200 \times 30$.
+$$
+Z = \begin{bmatrix} Z^{(1)} & Z^{(2)} & Z^{(3)} \end{bmatrix}_{n \times 30}
+$$
+$$
+Z^{(1)} = \begin{bmatrix}
+D^{(1)}_{11} & D^{(1)}_{12} \\
+\vdots & \vdots \\
+D^{(1)}_{n1} & D^{(1)}_{n2}
+\end{bmatrix}_{n \times 2},
+\qquad
+Z^{(2)} = \begin{bmatrix}
+D^{(2)}_{11} & \cdots & D^{(2)}_{19} \\
+\vdots & \ddots & \vdots \\
+D^{(2)}_{n1} & \cdots & D^{(2)}_{n9}
+\end{bmatrix}_{n \times 9},
+\qquad
+Z^{(3)} = \begin{bmatrix}
+D^{(3)}_{11} & \cdots & D^{(3)}_{1,19} \\
+\vdots & \ddots & \vdots \\
+D^{(3)}_{n1} & \cdots & D^{(3)}_{n,19}
+\end{bmatrix}_{n \times 19}
+$$
+
+**Design matrix $Z^{(1)}$ for categorical variable $X_1$ ($K=3$ levels, 2 columns):**
+$$
+\begin{array}{r}
+x_{i1}=1 \\ x_{i1}=2 \\ x_{i1}=3
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}1 \\
+-1 & -1
+\end{bmatrix}
+$$
+**Design matrix $Z^{(2)}$ for categorical variable $X_2$ ($K=10$ levels, 9 columns):**
+$$
+\begin{array}{r}
+x_{i2}=1 \\ x_{i2}=2 \\ x_{i2}=3 \\ x_{i2}=4 \\ x_{i2}=5 \\ x_{i2}=6 \\ x_{i2}=7 \\ x_{i2}=8 \\ x_{i2}=9 \\ x_{i2}=10
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}0 & \phantom{-}1 \\
+-1 & -1 & -1 & -1 & -1 & -1 & -1 & -1 & -1
+\end{bmatrix}
+$$
+**Design matrix $Z^{(3)}$ for categorical variable $X_3$ ($K=20$ levels, 19 columns):**
+$$
+\begin{array}{r}
+x_{i3}=1 \\ x_{i3}=2 \\ \vdots \\ x_{i3}=19 \\ x_{i3}=20
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 & \phantom{-}0 & \cdots & \phantom{-}0 \\
+\phantom{-}0 & \phantom{-}1 & \cdots & \phantom{-}0 \\
+\phantom{-}\vdots & \phantom{-}\vdots & \ddots & \phantom{-}\vdots \\
+\phantom{-}0 & \phantom{-}0 & \cdots & \phantom{-}1 \\
+-1 & -1 & \cdots & -1
+\end{bmatrix}
+$$
+
+**Understadning the coefficient columns of parameterized lasso function:**
+$$
+\alpha = \begin{bmatrix} \alpha^{(1)} \\ \alpha^{(2)} \\ \alpha^{(3)} \end{bmatrix}_{30 \times 1},
+\qquad
+\alpha^{(1)} = \begin{bmatrix} \alpha^{(1)}_1 \\ \alpha^{(1)}_2 \end{bmatrix},\;
+\alpha^{(2)} = \begin{bmatrix} \alpha^{(2)}_1 \\ \vdots \\ \alpha^{(2)}_9 \end{bmatrix},\;
+\alpha^{(3)} = \begin{bmatrix} \alpha^{(3)}_1 \\ \vdots \\ \alpha^{(3)}_{19} \end{bmatrix}
+$$
+**Understadning the response (observed Y) column and the intercept column of the parameterized lasso function:**
+$$
+Y = \begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}_{n \times 1},
+\qquad
+\mathbf{1} = \begin{bmatrix} 1 \\ \vdots \\ 1 \end{bmatrix}_{n \times 1}
+$$
+
+$$
+\begin{aligned}
+& Y = \alpha_0 \mathbf{1} + Z^{(1)}\alpha^{(1)} + Z^{(2)}\alpha^{(2)} + Z^{(3)}\alpha^{(3)} + \epsilon \\
+& Y = \alpha_0 \mathbf{1} + Z\alpha + \epsilon
+\end{aligned}
+$$
+**Understanding the sum of swuared residuals term of the parameterized lasso function:**
+$$
+\lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 = \sum_{i=1}^{n}\Big(y_i - \alpha_0 - \sum_{g=1}^{3}\sum_{j} \alpha^{(g)}_j D^{(g)}_{ij}\Big)^2 .
+$$
+
+**The lasso loss function can be represented by the deviation paramterization lasso loss function:**
+$$
+\begin{aligned}
+& \hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j| \\
+
+& \left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{lasso}}
+= \arg\min_{\alpha_0,\, \alpha} \; \lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 + \lambda \lVert \alpha \rVert_1 ,
+\quad \lVert \alpha \rVert_1 = \sum_{j=1}^{2}\lvert\alpha^{(1)}_j\rvert + \sum_{j=1}^{9}\lvert\alpha^{(2)}_j\rvert + \sum_{j=1}^{19}\lvert\alpha^{(3)}_j\rvert .
+\end{aligned}
+$$ 
+
+**True Coefficients in Deviation Coordinates:**
+
+For $X_2$, the average of the true level means is $(0.5 + 2\cdot 1 + 3\cdot 1.75 + 4\cdot 2.75)/10 = 1.875$, so
+
+$$
+\alpha^{(2)}_{\text{true}} = \begin{cases}
+0.5 - 1.875 = -1.375 & X_2 = 1 \\
+1 - 1.875 = -0.875 & X_2 \in \{2, 3\} \\
+1.75 - 1.875 = -0.125 & X_2 \in \{4, 5, 6\} \\
+2.75 - 1.875 = \phantom{-}0.875 & X_2 \in \{7, 8, 9, 10\}
+\end{cases}
+$$
+
+Recall for the true model, $\alpha^{(1)}_j = \alpha^{(3)}_j = 0$ for every level of $X_1$ and $X_3$. Lasso can recover the zeros for $X_1$ and $X_3$, but it has no mechanism for setting $\alpha^{(2)}_2 = \alpha^{(2)}_3$ exactly, because it penalizes each $\alpha_j$ individually.
+:::
+
+```{python}
+#|code-fold: True
+
+import numpy as np
+import pandas as pd
+
+def deviation_code(series):
+    """
+    Construct K-1 deviation-coded columns for a categorical variable with K levels. The last level is the omitted level (K-1).
+    """
+    # Get the cout of the ordered list of levels (1, 2, ..., K)
+    levels = series.cat.categories 
+    K = len(levels)
+    # K = 3, 10, 20
+
+    # Converts each row's level to a index position: level 1 becomes 0, level 2 becomes 1, ..., level K becomes K-1
+    codes = series.cat.codes
+
+    # Create a n x (K-1) deviaiton design matrix Z
+    Z = np.zeros((len(series), K - 1))
+
+    # Construct deviaiton columns D_j = I_j - I_K and fills in one column at a time
+    for j in range(K - 1):
+
+        # +1 for the corresponding level
+        Z[:, j] = (codes == j).astype(int) # puts a 1 in column j for every row whose level is j (the I_j part)
+
+        # -1 for the omitted level
+        Z[codes == K - 1, j] = -1 # overwrites the rows in the last level with $-1$ in that column (the $-I_K$ part).
+
+        # Rows from any other level stay 0
+
+    # Give each column a meaningful name
+    columns = [
+        f"{series.name}_dev_{level}"
+        for level in levels[:-1]
+    ]
+
+    return pd.DataFrame(
+        Z,
+        columns=columns,
+        index=series.index
+    )
+
+# Construct sub-matrices 
+Z1 = deviation_code(data["X1"])
+Z2 = deviation_code(data["X2"])
+Z3 = deviation_code(data["X3"])
+
+# Combine all deviation columns (sub-matrices) to from full deviation design matrix Z
+Z = pd.concat([Z1, Z2, Z3], axis=1)
+
+# Display the resulting design matrix
+Z.head(10)
+```
+
+```{python}
+# Check the number of columns and rows
+print("Number of deviation columns:", Z.shape[1])
+print("Number of rows:", Z.shape[0])
+
+# Check that each categorical var has K-1 columns
+print("X1 columns:", Z1.shape[1])
+print("X2 columns:", Z2.shape[1])
+print("X3 columns:", Z3.shape[1])
+```
+
+### Step 2: Tune Parameters for Ordinary Lasso & Fit Ordinary Lasso for a Single Simulated Dataset
+Tuning the lasso penalty parameter $\lambda$ will be done using **K-Fold Cross Validation**.
+
+Recall: lasso penalty paramete $\lambda$ controls how strong or weak of a penalty we apply to each coefficient to shirnk it to zero. With the unweighted average deviation parameterization, the shrinkage of coefficents to zero is represented as shrinking the deviation coefficients to the unweighted average of the level means (overall mean). 
+
+* **$\lambda=0$:** No shrinkage of $\alpha$ coefficients towards/exactly the unweighted average of the level means (overall mean). 
+* **Small $\lambda$:** Mild shrinkage of $\alpha$ coefficients towards/exactly the unweighted average of the level means (overall mean).
+* **Large $\lambda$:** Strong shrinkage of $\alpha$ coefficients to be towards/exactly the unweighted average of the level means (overall mean). 
+* **very large $\lambda$:** Strong shrinkage of $\alpha$ all coefficients set to be exactly the unweighted average of the level means (overall mean), except fro the intercept coefficient $\alpha_0$.
+
+**$\Lambda$ Bias-Variance Trade-Off:**
+
+* Small $\lambda$ (low bias, high variance): The fit is flexible enough to track the true level means, but with 30 deviation columns and $n = 200$ it also fits noise. Many of the 28 columns for $X_1$ and $X_3$, whose true effects are zero, are estimated as nonzero, and the estimates change a lot from one simulated dataset to the next.
+* Large $\lambda$ (high bias, low variance): Estimates are stable across datasets, but Coefficients are pulled too far toward the average of the level means. So real differences/effects get flattened, so the predictions are biased.
+
+**$K-Fold$ Bias-Variance Trade-Off:**
+
+* Large K-Fold: since the training sets are close to full size of the data, the training sets overlap heavily, so the fold errors are highly correlated and the estimate can have higher variance and lower bias. 
+* Small K-Fold: each fit uses less data, so there is higher bias and lower variance since the error estimate is considered pessimistically biased.
+
+**How K-Fold Cross Validation is Implimented:**
+
+Cross-validation chooses the $\lambda$ with the smallest prediction error (held out CV-MSE) for data the model has not been trained on, which is the value that best balances bias and variance. 
+
+1. Split the observations n into $K$ folds. We pick $K=10$ folds. Since $n=200$, shuffle the 200 rows of observations and cut them into 10 folds of 20 rows of observations.
+2. For each fold iteration, a subset of the data held-out for testing. This is the testing set (validation set) which is the is the data the model has not been trained on.  fit the lasso model on the remaining $K-1$ folds, in this case, $K=9$ folds, across a 1-dimensional grid of every possible $\lambda$ value. Since $n=200$, 1 fold (20 rows) were used for testing and 9 folds (180 rows) were used for training the model. 
+2. Compute the mean squared error on the held-out fold (fold of unseen data) for each $\lambda$.
+For held-out rows $i$ in a fold, with prediction $\hat y_i$ predcited from testing data where $m$ is the number of held-out rows (20 per fold):
+
+$$\text{MSE} = \frac{1}{m}\sum_{i=1}^{m}\left(y_i - \hat y_i\right)^2$$
+
+3. Averages the mean squared error across $K$ folds for each $\lambda$ 
+4. Pick the $\lambda$ with the lowest average CV-MSE ($\lambda_{min}$), or the largest $\lambda$ within one standard error of the minimum ($\lambda_{1se}$).
+
+```{python}
+from sklearn.linear_model import LassoCV
+from sklearn.model_selection import KFold
+
+cv = KFold(n_splits=10, shuffle=True, random_state=1)
+
+lasso_cv = LassoCV(cv=cv, fit_intercept=True, max_iter=100_000)
+lasso_cv.fit(Z, Y)
+
+print("Chosen lambda (sklearn scale):", lasso_cv.alpha_)
+print("Intercept:", lasso_cv.intercept_)
+
+# Split the 30 coefficients back into the three categorical vars
+alpha_hat = lasso_cv.coef_
+alpha1_hat = alpha_hat[:2]
+alpha2_hat = alpha_hat[2:11]
+alpha3_hat = alpha_hat[11:]
+```
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import lasso_path
+
+alphas = lasso_cv.alphas_              # descending
+mse    = lasso_cv.mse_path_            # (n_alphas, n_folds)
+K      = mse.shape[1]
+
+cvm  = mse.mean(axis=1)                         # mean CV error
+cvse = mse.std(axis=1, ddof=1) / np.sqrt(K)     # standard error of that mean
+
+i_min = cvm.argmin()                            # lambda.min
+i_1se = np.where(cvm <= cvm[i_min] + cvse[i_min])[0][0]   # lambda.1se (largest alpha within 1 SE)
+
+# Number of nonzero coefficients along the path (center first, since lasso_path has no intercept)
+Zc = Z.values - Z.values.mean(axis=0)
+Yc = np.asarray(Y) - np.mean(Y)
+_, coefs, _ = lasso_path(Zc, Yc, alphas=alphas)
+nnz = (np.abs(coefs) > 0).sum(axis=0)
+
+x = -np.log(alphas)
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.errorbar(x, cvm, yerr=cvse, fmt="none", ecolor="lightgray", capsize=2)
+ax.plot(x, cvm, "o", color="red", markersize=3)
+ax.axvline(x[i_min], color="black", linestyle=":")
+ax.axvline(x[i_1se], color="black", linestyle=":")
+ax.set_xlabel(r"$-\log(\lambda)$")
+ax.set_ylabel("Mean-Squared Error")
+
+# Top axis: number of nonzero coefficients
+ax2 = ax.twiny()
+ax2.set_xlim(ax.get_xlim())
+ticks = np.linspace(0, len(x) - 1, 10).astype(int)
+ax2.set_xticks(x[ticks])
+ax2.set_xticklabels(nnz[ticks])
+
+plt.show()
+
+print("lambda.min:", alphas[i_min], "nonzero:", nnz[i_min])
+print("lambda.1se:", alphas[i_1se], "nonzero:", nnz[i_1se])
+
+```
+
+### Step 3: Fit Ordinary Lasso for a 500 Simulated Datasets
+
+```{python}
+#| code-fold: true
+
+# Import required packages
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LassoCV
+from sklearn.model_selection import KFold
+
+# --------------------------------------------------
+# 1. Define the data-generating function
+# --------------------------------------------------
+
+def generate_dataset(rng, n=200):
+
+    # Generate the three categorical predictors
+    X1 = pd.Categorical(
+        rng.integers(1, 4, size=n),
+        categories=list(range(1, 4))
+    )
+
+    X2 = pd.Categorical(
+        rng.integers(1, 11, size=n),
+        categories=list(range(1, 11))
+    )
+
+    X3 = pd.Categorical(
+        rng.integers(1, 21, size=n),
+        categories=list(range(1, 21))
+    )
+
+    # True level effects for X2
+    effect_by_level = np.array([
+        0.5, 1, 1, 1.75, 1.75,
+        1.75, 2.75, 2.75, 2.75, 2.75
+    ])
+
+    # Calculate the true mean for each observation
+    true_average = effect_by_level[X2.codes]
+
+    # Generate independent standard normal errors
+    noise = rng.normal(loc=0, scale=1, size=n)
+
+    # Generate the response variable
+    Y = true_average + noise
+
+    # Combine into a dataframe
+    data = pd.DataFrame({
+        "X1": X1,
+        "X2": X2,
+        "X3": X3,
+        "Y": Y
+    })
+
+    return data
+
+
+# --------------------------------------------------
+# 2. Define the design matrix function
+# --------------------------------------------------
+
+def create_design_matrix(data):
+
+    Z1 = deviation_code(data["X1"])
+    Z2 = deviation_code(data["X2"])
+    Z3 = deviation_code(data["X3"])
+
+    Z = pd.concat([Z1, Z2, Z3], axis=1)
+
+    return Z
+
+
+# --------------------------------------------------
+# 3. Run 500 simulated datasets
+# --------------------------------------------------
+
+n_simulations = 500
+
+# Set random seed for reproducibility
+rng = np.random.default_rng(100)
+
+# Initialize storage
+simulation_results = []
+coefficient_results = []
+
+# Repeat the simulation 500 times
+for sim in range(n_simulations):
+
+    # Generate a new dataset
+    data_sim = generate_dataset(rng, n=200)
+
+    # Construct the deviation-coded design matrix
+    Z_sim = create_design_matrix(data_sim)
+
+    # Extract response variable
+    Y_sim = data_sim["Y"]
+
+    # Set up 10-fold cross-validation
+    cv = KFold(
+        n_splits=10,
+        shuffle=True,
+        random_state=sim + 1
+    )
+
+    # Tune and fit ordinary Lasso
+    lasso_cv_sim = LassoCV(
+        cv=cv,
+        fit_intercept=True,
+        max_iter=100_000
+    )
+
+    lasso_cv_sim.fit(Z_sim, Y_sim)
+
+    # Extract estimated parameters
+    lambda_hat = lasso_cv_sim.alpha_
+    intercept_hat = lasso_cv_sim.intercept_
+    alpha_hat = lasso_cv_sim.coef_
+
+    # Calculate minimum average CV-MSE
+    cv_mse = lasso_cv_sim.mse_path_.mean(axis=1).min()
+
+    # Store simulation results
+    simulation_results.append({
+        "Simulation": sim + 1,
+        "Lambda": lambda_hat,
+        "Intercept": intercept_hat,
+        "CV_MSE": cv_mse,
+        "Nonzero_Coefficients": np.sum(
+            np.abs(alpha_hat) > 1e-8
+        )
+    })
+
+    # Store all 30 estimated coefficients
+    coefficient_results.append(alpha_hat)
+
+
+# --------------------------------------------------
+# 4. Convert results into dataframes
+# --------------------------------------------------
+
+simulation_results = pd.DataFrame(simulation_results)
+
+coefficient_results = pd.DataFrame(
+    coefficient_results,
+    columns=Z_sim.columns
+)
+
+# Display results
+simulation_results.head()
+```
+
+### Step 4: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets
+
+## Method 2 - ...:
+
+## Method 3 - ...:

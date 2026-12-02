@@ -377,10 +377,16 @@ window.Quarto = {
   <li><a href="#simulation-1---simulation-study-tutz-gertheiss-2016" id="toc-simulation-1---simulation-study-tutz-gertheiss-2016" class="nav-link" data-scroll-target="#simulation-1---simulation-study-tutz-gertheiss-2016"><span class="header-section-number">12.3</span> Simulation 1 - Simulation Study Tutz &amp; Gertheiss (2016)</a>
   <ul class="collapse">
   <li><a href="#data-generation-model" id="toc-data-generation-model" class="nav-link" data-scroll-target="#data-generation-model"><span class="header-section-number">12.3.1</span> Data Generation Model:</a></li>
-  <li><a href="#method-1---ordinary-lasso" id="toc-method-1---ordinary-lasso" class="nav-link" data-scroll-target="#method-1---ordinary-lasso"><span class="header-section-number">12.3.2</span> Method 1 - Ordinary Lasso:</a></li>
-  <li><a href="#method-2--" id="toc-method-2--" class="nav-link" data-scroll-target="#method-2--"><span class="header-section-number">12.3.3</span> Method 2 - …:</a></li>
-  <li><a href="#method-3--" id="toc-method-3--" class="nav-link" data-scroll-target="#method-3--"><span class="header-section-number">12.3.4</span> Method 3 - …:</a></li>
   </ul></li>
+  <li><a href="#method-1---ordinary-lasso" id="toc-method-1---ordinary-lasso" class="nav-link" data-scroll-target="#method-1---ordinary-lasso"><span class="header-section-number">12.4</span> Method 1 - Ordinary Lasso:</a>
+  <ul class="collapse">
+  <li><a href="#step-1-parameterize-the-ordinary-lasso" id="toc-step-1-parameterize-the-ordinary-lasso" class="nav-link" data-scroll-target="#step-1-parameterize-the-ordinary-lasso"><span class="header-section-number">12.4.1</span> Step 1: Parameterize the Ordinary Lasso</a></li>
+  <li><a href="#step-2-tune-parameters-for-ordinary-lasso-fit-ordinary-lasso-for-a-single-simulated-dataset" id="toc-step-2-tune-parameters-for-ordinary-lasso-fit-ordinary-lasso-for-a-single-simulated-dataset" class="nav-link" data-scroll-target="#step-2-tune-parameters-for-ordinary-lasso-fit-ordinary-lasso-for-a-single-simulated-dataset"><span class="header-section-number">12.4.2</span> Step 2: Tune Parameters for Ordinary Lasso &amp; Fit Ordinary Lasso for a Single Simulated Dataset</a></li>
+  <li><a href="#step-3-fit-ordinary-lasso-for-a-500-simulated-datasets" id="toc-step-3-fit-ordinary-lasso-for-a-500-simulated-datasets" class="nav-link" data-scroll-target="#step-3-fit-ordinary-lasso-for-a-500-simulated-datasets"><span class="header-section-number">12.4.3</span> Step 3: Fit Ordinary Lasso for a 500 Simulated Datasets</a></li>
+  <li><a href="#step-4-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets" id="toc-step-4-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets" class="nav-link" data-scroll-target="#step-4-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets"><span class="header-section-number">12.4.4</span> Step 4: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets</a></li>
+  </ul></li>
+  <li><a href="#method-2--" id="toc-method-2--" class="nav-link" data-scroll-target="#method-2--"><span class="header-section-number">12.5</span> Method 2 - …:</a></li>
+  <li><a href="#method-3--" id="toc-method-3--" class="nav-link" data-scroll-target="#method-3--"><span class="header-section-number">12.6</span> Method 3 - …:</a></li>
   </ul>
 </nav>
     </div>
@@ -566,7 +572,7 @@ window.Quarto = {
 <td>With an intercept or several factors the columns are collinear and not identifiable. A regularization method is used where its penalty term picks one solution.</td>
 </tr>
 <tr class="odd">
-<td>Unweighted average</td>
+<td>Unweighted average (deviation parameterization)</td>
 <td><span class="math inline">\(K-1\)</span></td>
 <td>unweighted average of the level means, <span class="math inline">\(\frac{1}{K}\sum_k \mu_k\)</span></td>
 <td>level <span class="math inline">\(k\)</span> minus that average</td>
@@ -574,7 +580,7 @@ window.Quarto = {
 <td>Constraint: <span class="math inline">\(\sum_k \beta_k = 0\)</span>. The omitted level’s effect is <span class="math inline">\(-\sum_{k&lt;K}\beta_k\)</span>, so it is not penalized directly.</td>
 </tr>
 <tr class="even">
-<td>Weighted average (weighted effect coding)</td>
+<td>Weighted average (deviation from the population mean)</td>
 <td><span class="math inline">\(K-1\)</span></td>
 <td>overall mean of the data (levels weighted by sample size <span class="math inline">\(n_k\)</span>)</td>
 <td>level <span class="math inline">\(k\)</span> minus the overall mean</td>
@@ -648,7 +654,7 @@ window.Quarto = {
 <p><span id="eq-dgm"><span class="math display">\[
 Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,5,6\})} + 2.75\,I_{(X_2 \in \{7,8,9,10\})} + \epsilon, \qquad \epsilon \sim N(0,1)
 \tag{12.1}\]</span></span></p>
-<div id="c97bdc9b" class="cell" data-execution_count="1">
+<div id="b9050a14" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Imports</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -680,7 +686,7 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Build dataframe</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> pd.DataFrame({<span class="st">"X1"</span>: X1, <span class="st">"X2"</span>: X2, <span class="st">"X3"</span>: X3, <span class="st">"Y"</span>: Y})</span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>data.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="1">
 <div>
 
 
@@ -736,7 +742,8 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 </div>
 </div>
 </div>
-<div id="13bd225f" class="cell" data-execution_count="2">
+<p><strong>Notes:</strong> We assume that each level has equal probability of being drawn with probability <span class="math inline">\(1/K\)</span> wher <span class="math inline">\(K\)</span> is the number of levels. With equal probabilities the unweighted and weighted averages agree in expectation. So for example, for <span class="math inline">\(X_1\)</span>, rng.integers(1, 4, size=n) draws from <span class="math inline">\(\{1, 2, 3\}\)</span>, and each draw is level 1, 2, or 3 with probability <span class="math inline">\(1/3\)</span> each.</p>
+<div id="f1fe579e" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Display only: how the truth differs from the noise (</span><span class="al">NOTE</span><span class="co">: the methods never see this table)</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>truth_vs_noise <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"X2"</span>: X2,</span>
@@ -745,7 +752,7 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Noise"</span>: noise,</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>})</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>truth_vs_noise.head().<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
 
@@ -802,14 +809,18 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 </div>
 </div>
 <p>A single simulated dataset has <span class="math inline">\(\text{N} = 200\)</span> observations so it hav 200 rows. Each row gets its own independent noise draw <span class="math inline">\(\epsilon \sim N(0,1)\)</span></p>
-<p>This dataset will be simulated 500 times. So across 500 simulated datasets: * Observations (rows): 200 rows × 500 = 100,000 rows * Noise values (<span class="math inline">\(\epsilon\)</span>): 100,000 (one per row)</p>
+<p>This dataset will be simulated 500 times. So across 500 simulated datasets:</p>
+<ul>
+<li>Observations (rows): 200 rows × 500 = 100,000 rows</li>
+<li>Noise values (<span class="math inline">\(\epsilon\)</span>): 100,000 (one per row)</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Understadning the Model
+<span class="screen-reader-only">Note</span>Understanding the Model
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -871,35 +882,913 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 </div>
 </div>
 </section>
-<section id="method-1---ordinary-lasso" class="level3" data-number="12.3.2">
-<h3 data-number="12.3.2" class="anchored" data-anchor-id="method-1---ordinary-lasso"><span class="header-section-number">12.3.2</span> Method 1 - Ordinary Lasso:</h3>
-<section id="step-1-regularize-using-ordinary-lasso" class="level4" data-number="12.3.2.1">
-<h4 data-number="12.3.2.1" class="anchored" data-anchor-id="step-1-regularize-using-ordinary-lasso"><span class="header-section-number">12.3.2.1</span> Step 1: Regularize Using Ordinary Lasso</h4>
 </section>
-<section id="step-2-parameterize-the-ordinary-lasso" class="level4" data-number="12.3.2.2">
-<h4 data-number="12.3.2.2" class="anchored" data-anchor-id="step-2-parameterize-the-ordinary-lasso"><span class="header-section-number">12.3.2.2</span> Step 2: Parameterize the Ordinary Lasso</h4>
+<section id="method-1---ordinary-lasso" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="method-1---ordinary-lasso"><span class="header-section-number">12.4</span> Method 1 - Ordinary Lasso:</h2>
+<p>The <strong>lasso</strong> (Least Absolute Shrinkage and Selection Operator) uses the <span class="math inline">\(L_1\)</span> penalty (norm). Its objective function is given by:</p>
+<p><span id="eq-lasso"><span class="math display">\[
+\hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j|
+\tag{12.2}\]</span></span></p>
+<ul>
+<li><p><span class="math inline">\(\lambda\)</span> is the penatly tuning parameter which controls how heavily the penalty is applied to the coefficients.</p>
+<ul>
+<li><strong><span class="math inline">\(\lambda=0\)</span>:</strong> No shrinkage of <span class="math inline">\(\beta\)</span> coefficients towards/exactly zero.</li>
+<li><strong>Small <span class="math inline">\(\lambda\)</span>:</strong> Mild shrinkage of <span class="math inline">\(\beta\)</span> coefficients towards/exactly zero. Most Coefficients non=zero.</li>
+<li><strong>Large <span class="math inline">\(\lambda\)</span>:</strong> Strong shrinkage of <span class="math inline">\(\beta\)</span> coefficients to be towards/exactly zero.</li>
+<li><strong>very large <span class="math inline">\(\lambda\)</span>:</strong> Strong shrinkage of <span class="math inline">\(\beta\)</span> all coefficients set to be exactly zero except fro the intercept coefficient <span class="math inline">\(\beta_0\)</span>.</li>
+</ul></li>
+</ul>
+<p>The regularization method which will be used is the Ordinary Lasso. The ordinary lasso will serve as a benchmark and will be compared with regularization method 2 and regularization method 3. Lasso is an appropriate choice for the benchmark because the truth is sparse in <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_3\)</span>, meaning <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_3\)</span> had no effect on the model since these predictors were dropped out of the model. Therefore, Lasso is a natural choice when considering variable selection. Lasso penalizes <span class="math inline">\(\beta\)</span> coefficients, where certain coefficients are shrunk exactly to zero.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Limitations of Ordinary Lasso
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>No Category Fusion Behavior</strong></p>
+<p>Lasso does not penalize the differences between levels for a given categorical variable. Recall, in the truth we know levels 2 and 3 have the same true average of 1.0 and therefore, are equal. For example the difference between levels <span class="math inline">\(\beta_2 - \beta_3 = 0\)</span>. This can be described using categiory fusion. Therefore, since Lasso does not exhibit this prooperty, it acts as a baseline to see the effects of a fusion method.</p>
+<p><strong>No Grouping Effect</strong></p>
+<p>Lasso arbitarily sets coefficients of a given categorical variable to be exactly zero but not all the coefficients of that variable. Therefore, only part of a categorical variable may be kept or removed from the model rather than the entire variables being kept or removed from the model. Other methods such as Group Lasso which exhibits a grouping effect may be a better choice.</p>
+</div>
+</div>
+<section id="step-1-parameterize-the-ordinary-lasso" class="level3" data-number="12.4.1">
+<h3 data-number="12.4.1" class="anchored" data-anchor-id="step-1-parameterize-the-ordinary-lasso"><span class="header-section-number">12.4.1</span> Step 1: Parameterize the Ordinary Lasso</h3>
+<p>An appropriate parameterization choice for the model using the ordinary lasso is the <strong>Unweighted Average (Deviation Parameterization)</strong>.</p>
+<section id="why-deviation-parameterization" class="level4" data-number="12.4.1.1">
+<h4 data-number="12.4.1.1" class="anchored" data-anchor-id="why-deviation-parameterization"><span class="header-section-number">12.4.1.1</span> Why Deviation Parameterization?</h4>
+<p>Other parameterization methods such as Reference Cell causes the penalty in Lasso regression to shrink levels towards a level we pick. Without knowing the truth, chossing the level to shrink towards is an arbitrary decision. However, using Deviation Parameterization allows the lasso penalty to shrink levels towards the unweighted average of the level means (global mean).</p>
+<p>This was chosen over weighted average deviation parameterization because in the data generation model, it was specified that every level has equal probability of being drawn. so, no level is more common than another. In weighted average deviation parameterization, the number of level occurances for a specific categorical variable can impact the overall mean of the levels. Howver, by specifying that the levels are drawn from a uniform distribution, each has equal probability which means that one level will not outweigth another level. So, we can use unweighted average.</p>
 </section>
-<section id="step-3-tune-parameters-for-ordinary-lasso" class="level4" data-number="12.3.2.3">
-<h4 data-number="12.3.2.3" class="anchored" data-anchor-id="step-3-tune-parameters-for-ordinary-lasso"><span class="header-section-number">12.3.2.3</span> Step 3: Tune Parameters for Ordinary Lasso</h4>
-</section>
-<section id="step-4-fit-ordinary-lasso-for-a-single-simulated-dataset" class="level4" data-number="12.3.2.4">
-<h4 data-number="12.3.2.4" class="anchored" data-anchor-id="step-4-fit-ordinary-lasso-for-a-single-simulated-dataset"><span class="header-section-number">12.3.2.4</span> Step 4: Fit Ordinary Lasso for a Single Simulated Dataset</h4>
-</section>
-<section id="step-5-fit-ordinary-lasso-for-a-500-simulated-datasets" class="level4" data-number="12.3.2.5">
-<h4 data-number="12.3.2.5" class="anchored" data-anchor-id="step-5-fit-ordinary-lasso-for-a-500-simulated-datasets"><span class="header-section-number">12.3.2.5</span> Step 5: Fit Ordinary Lasso for a 500 Simulated Datasets</h4>
-</section>
-<section id="step-6-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets" class="level4" data-number="12.3.2.6">
-<h4 data-number="12.3.2.6" class="anchored" data-anchor-id="step-6-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets"><span class="header-section-number">12.3.2.6</span> Step 6: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets</h4>
-</section>
-</section>
-<section id="method-2--" class="level3" data-number="12.3.3">
-<h3 data-number="12.3.3" class="anchored" data-anchor-id="method-2--"><span class="header-section-number">12.3.3</span> Method 2 - …:</h3>
-</section>
-<section id="method-3--" class="level3" data-number="12.3.4">
-<h3 data-number="12.3.4" class="anchored" data-anchor-id="method-3--"><span class="header-section-number">12.3.4</span> Method 3 - …:</h3>
+<section id="mathematical-derivation-of-unweighted-average-deviation-parameterization" class="level4" data-number="12.4.1.2">
+<h4 data-number="12.4.1.2" class="anchored" data-anchor-id="mathematical-derivation-of-unweighted-average-deviation-parameterization"><span class="header-section-number">12.4.1.2</span> Mathematical Derivation of Unweighted Average Deviation Parameterization</h4>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Deriving Features for Parameterization
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(K\)</span> represents the number of levels of a caetgorical variable as well as the level which is omitted. The categorical variable gets <span class="math inline">\(K-1\)</span> columns <span class="math inline">\(D_j = I_j - I_K\)</span> where <span class="math inline">\(j=1,2,3,\cdots,K-1\)</span> is the index of a level of a categorical variable and can be represented as:</p>
+<p><span class="math display">\[D_j = I_j - I_K = \begin{cases} \phantom{-}1-0=1 &amp; \text{if } X = \text{j} \\ 0-1=-1 &amp; \text{if } X = \text{K} \\ \phantom{-}0-0=0 &amp; \text{if } X ≠ \text{j} \text{ and } \text{X} ≠ \text{K} \end{cases}\]</span></p>
+<ul>
+<li><span class="math inline">\(I_j\)</span> is the indicator for level <span class="math inline">\(j\)</span>.</li>
+<li><span class="math inline">\(I_K\)</span> is the indicator for the omitted level.</li>
+</ul>
+<p><strong>Example for categorical predictor <span class="math inline">\(X_2\)</span>: has <span class="math inline">\(K = 10\)</span> levels:</strong></p>
+<p><span class="math inline">\(j\)</span> runs over <span class="math inline">\(1, 2, \dots, 9\)</span>. Each value of <span class="math inline">\(j\)</span> gets its own column <span class="math inline">\(D_j\)</span> and its own coefficient <span class="math inline">\(\alpha_j\)</span>. <span class="math inline">\(K = 10\)</span> is the omitted level. It gets no column of its own. Instead, it is the level coded <span class="math inline">\(-1\)</span> in every column.</p>
+<p>So <span class="math inline">\(D_3\)</span> is the column for level 3:</p>
+<p><span class="math display">\[D_3 = I_3 - I_{10} = \begin{cases} \phantom{-}1 &amp; \text{if } X_2 = 3 \\ -1 &amp; \text{if } X_2 = 10 \\ \phantom{-}0 &amp; \text{otherwise (levels 1, 2, 4–9)} \end{cases}\]</span> For a single predictor, the model is</p>
+<p><span id="eq-deviation-model-sing-pred"><span class="math display">\[
+E[y \mid x] = \alpha_0 + \alpha_1 D_1 + \alpha_2 D_2 + \cdots + \alpha_{K-1} D_{K-1}, \quad V[y \mid x] = \sigma^2 .
+\tag{12.3}\]</span></span></p>
+<p>This can be expressed in terms of the indicators of the levels <span class="math inline">\(I_j\)</span> and <span class="math inline">\(I_K\)</span></p>
+<p><span id="eq-deviation-model-sing-pred-ind"><span class="math display">\[
+E[y \mid x] = \alpha_0 + \alpha_1 (I_1 - I_K) + \alpha_2 (I_2 - I_K) + \cdots + \alpha_{K-1} (I_{K-1} - I_K), \quad V[y \mid x] = \sigma^2 .
+\tag{12.4}\]</span></span></p>
+<p>The level means are therefore</p>
+<p><span class="math display">\[
+\begin{aligned}
+E[y \mid x = 1] &amp;= \alpha_0 + \alpha_1 \\
+E[y \mid x = 2] &amp;= \alpha_0 + \alpha_2 \\
+E[y \mid x = 3] &amp;= \alpha_0 + \alpha_3 \\
+&amp;\;\;\vdots \\
+E[y \mid x = j] &amp;= \alpha_0 + \alpha_j, \quad j = 1, \dots, K-1 \\
+E[y \mid x = K] &amp;= \alpha_0 - \alpha_1 - \alpha_2 - \cdots - \alpha_{K-1}.
+\end{aligned}
+\]</span></p>
+<p>Summing the <span class="math inline">\(K\)</span> level means gives <span class="math inline">\(K\alpha_0\)</span>, so <span id="eq-average-of-level-means"><span class="math display">\[
+\begin{aligned}
+\sum_{v=1}^{K}E[y \mid x = j] &amp;= K\alpha_0\\
+\alpha_0 &amp;= \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v] \\
+\alpha_j &amp;= E[y \mid x = j] - \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v].
+\end{aligned}
+\tag{12.5}\]</span></span></p>
+<p>The intercept is the simple average of the level means, each <span class="math inline">\(\alpha_j\)</span> is level <span class="math inline">\(j\)</span>’s mean minus the average of all level means (global mean). So, <span class="math inline">\(\sum_{k=1}^{K}\alpha_k = 0\)</span>. <span class="math inline">\(\sum_{v=1}^{K}\)</span> in the formula for <span class="math inline">\(\alpha_0\)</span> uses <span class="math inline">\(v\)</span> as a dummy index that runs over all <span class="math inline">\(K\)</span> levels, including the omitted one, to compute the average.</p>
+<p><strong>Model for Simulation 1:</strong></p>
+<p>With <span class="math inline">\(X_1\)</span> (<span class="math inline">\(k=3\)</span> levels and <span class="math inline">\(k-1=2\)</span> deviation columns), <span class="math inline">\(X_2\)</span> (<span class="math inline">\(k=10\)</span> levels and <span class="math inline">\(k-1=9\)</span> deviation column) and <span class="math inline">\(X_3\)</span> (<span class="math inline">\(k=20\)</span> levels and <span class="math inline">\(k-1=19\)</span> deviation column), the model has <span class="math inline">\(2 + 9 + 19 = 30\)</span> deviation columns:</p>
+<p><span id="eq-deviation-model-mult-pred"><span class="math display">\[
+E[Y \mid X_1, X_2, X_3] = \alpha_0
+\underbrace{\sum_{j=1}^{2} \alpha^{(1)}_j D^{(1)}_{ij}}_{X_1} + \underbrace{\sum_{j=1}^{9} \alpha^{(2)}_j D^{(2)}_{ij}}_{X_2} + \underbrace{\sum_{j=1}^{19} \alpha^{(3)}_j D^{(3)}_{ij}}_{X_3}
+\tag{12.6}\]</span></span></p>
+<p><span id="eq-deviation-model-mult-pred-expand"><span class="math display">\[
+\begin{aligned}
+E[Y \mid X_1, X_2, X_3] ={}&amp; \alpha_0 \\
+&amp;+ \alpha^{(1)}_1 D^{(1)}_1 + \alpha^{(1)}_2 D^{(1)}_2 \\
+&amp;+ \alpha^{(2)}_1 D^{(2)}_1 + \alpha^{(2)}_2 D^{(2)}_2 + \cdots + \alpha^{(2)}_9 D^{(2)}_9 \\
+&amp;+ \alpha^{(3)}_1 D^{(3)}_1 + \alpha^{(3)}_2 D^{(3)}_2 + \cdots + \alpha^{(3)}_{19} D^{(3)}_{19} .
+\end{aligned}
+\tag{12.7}\]</span></span></p>
+<p><span id="eq-deviation-model-mult-pred-ind"><span class="math display">\[
+\begin{aligned}
+E[Y \mid X_1, X_2, X_3] ={}&amp; \alpha_0 \\
+&amp;+ \alpha^{(1)}_1 \left(I^{(1)}_1 - I^{(1)}_{3}\right) + \alpha^{(1)}_2 \left(I^{(1)}_2 - I^{(1)}_{3}\right) \\
+&amp;+ \alpha^{(2)}_1 \left(I^{(2)}_1 - I^{(2)}_{10}\right) + \alpha^{(2)}_2 \left(I^{(2)}_2 - I^{(2)}_{10}\right) + \cdots + \alpha^{(2)}_9 \left(I^{(2)}_9 - I^{(2)}_{10}\right) \\
+&amp;+ \alpha^{(3)}_1 \left(I^{(3)}_1 - I^{(3)}_{20}\right) + \alpha^{(3)}_2 \left(I^{(3)}_2 - I^{(3)}_{20}\right) + \cdots + \alpha^{(3)}_{19} \left(I^{(3)}_{19} - I^{(3)}_{20}\right) .
+\end{aligned}
+\tag{12.8}\]</span></span></p>
+<p><strong>Lasso Objective with Deviaiton Parameterization:</strong></p>
+<p>Writing <span class="math inline">\(Z\)</span> for the matrix of all 30 deviation columns and <span class="math inline">\(\alpha\)</span> for their coefficients, the lasso estimate (with the intercept left unpenalized) is</p>
+<p><span id="eq-lasso-deviation"><span class="math display">\[
+\left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{lasso}}
+= \arg\min_{\alpha_0,\, \alpha} \; \lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 + \lambda \lVert \alpha \rVert_1 ,
+\qquad \lVert \alpha \rVert_1 = \sum_{j=1}^{2}\lvert\alpha^{(1)}_j\rvert + \sum_{j=1}^{9}\lvert\alpha^{(2)}_j\rvert + \sum_{j=1}^{19}\lvert\alpha^{(3)}_j\rvert .
+\tag{12.9}\]</span></span> <strong>Understanding the Z deviation design matrix of parameterized lasso function:</strong> Each caetgorical variable <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, and <span class="math inline">\(X_3\)</span>, gets a corresponding block of columns in deviation design matrix Z. In Simulation 1, <span class="math inline">\(n = 200\)</span>, so <span class="math inline">\(Z\)</span> is <span class="math inline">\(200 \times 30\)</span>. <span class="math display">\[
+Z = \begin{bmatrix} Z^{(1)} &amp; Z^{(2)} &amp; Z^{(3)} \end{bmatrix}_{n \times 30}
+\]</span> <span class="math display">\[
+Z^{(1)} = \begin{bmatrix}
+D^{(1)}_{11} &amp; D^{(1)}_{12} \\
+\vdots &amp; \vdots \\
+D^{(1)}_{n1} &amp; D^{(1)}_{n2}
+\end{bmatrix}_{n \times 2},
+\qquad
+Z^{(2)} = \begin{bmatrix}
+D^{(2)}_{11} &amp; \cdots &amp; D^{(2)}_{19} \\
+\vdots &amp; \ddots &amp; \vdots \\
+D^{(2)}_{n1} &amp; \cdots &amp; D^{(2)}_{n9}
+\end{bmatrix}_{n \times 9},
+\qquad
+Z^{(3)} = \begin{bmatrix}
+D^{(3)}_{11} &amp; \cdots &amp; D^{(3)}_{1,19} \\
+\vdots &amp; \ddots &amp; \vdots \\
+D^{(3)}_{n1} &amp; \cdots &amp; D^{(3)}_{n,19}
+\end{bmatrix}_{n \times 19}
+\]</span></p>
+<p><strong>Design matrix <span class="math inline">\(Z^{(1)}\)</span> for categorical variable <span class="math inline">\(X_1\)</span> (<span class="math inline">\(K=3\)</span> levels, 2 columns):</strong> <span class="math display">\[
+\begin{array}{r}
+x_{i1}=1 \\ x_{i1}=2 \\ x_{i1}=3
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}1 \\
+-1 &amp; -1
+\end{bmatrix}
+\]</span> <strong>Design matrix <span class="math inline">\(Z^{(2)}\)</span> for categorical variable <span class="math inline">\(X_2\)</span> (<span class="math inline">\(K=10\)</span> levels, 9 columns):</strong> <span class="math display">\[
+\begin{array}{r}
+x_{i2}=1 \\ x_{i2}=2 \\ x_{i2}=3 \\ x_{i2}=4 \\ x_{i2}=5 \\ x_{i2}=6 \\ x_{i2}=7 \\ x_{i2}=8 \\ x_{i2}=9 \\ x_{i2}=10
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}0 &amp; \phantom{-}1 \\
+-1 &amp; -1 &amp; -1 &amp; -1 &amp; -1 &amp; -1 &amp; -1 &amp; -1 &amp; -1
+\end{bmatrix}
+\]</span> <strong>Design matrix <span class="math inline">\(Z^{(3)}\)</span> for categorical variable <span class="math inline">\(X_3\)</span> (<span class="math inline">\(K=20\)</span> levels, 19 columns):</strong> <span class="math display">\[
+\begin{array}{r}
+x_{i3}=1 \\ x_{i3}=2 \\ \vdots \\ x_{i3}=19 \\ x_{i3}=20
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 &amp; \phantom{-}0 &amp; \cdots &amp; \phantom{-}0 \\
+\phantom{-}0 &amp; \phantom{-}1 &amp; \cdots &amp; \phantom{-}0 \\
+\phantom{-}\vdots &amp; \phantom{-}\vdots &amp; \ddots &amp; \phantom{-}\vdots \\
+\phantom{-}0 &amp; \phantom{-}0 &amp; \cdots &amp; \phantom{-}1 \\
+-1 &amp; -1 &amp; \cdots &amp; -1
+\end{bmatrix}
+\]</span></p>
+<p><strong>Understadning the coefficient columns of parameterized lasso function:</strong> <span class="math display">\[
+\alpha = \begin{bmatrix} \alpha^{(1)} \\ \alpha^{(2)} \\ \alpha^{(3)} \end{bmatrix}_{30 \times 1},
+\qquad
+\alpha^{(1)} = \begin{bmatrix} \alpha^{(1)}_1 \\ \alpha^{(1)}_2 \end{bmatrix},\;
+\alpha^{(2)} = \begin{bmatrix} \alpha^{(2)}_1 \\ \vdots \\ \alpha^{(2)}_9 \end{bmatrix},\;
+\alpha^{(3)} = \begin{bmatrix} \alpha^{(3)}_1 \\ \vdots \\ \alpha^{(3)}_{19} \end{bmatrix}
+\]</span> <strong>Understadning the response (observed Y) column and the intercept column of the parameterized lasso function:</strong> <span class="math display">\[
+Y = \begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}_{n \times 1},
+\qquad
+\mathbf{1} = \begin{bmatrix} 1 \\ \vdots \\ 1 \end{bmatrix}_{n \times 1}
+\]</span></p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; Y = \alpha_0 \mathbf{1} + Z^{(1)}\alpha^{(1)} + Z^{(2)}\alpha^{(2)} + Z^{(3)}\alpha^{(3)} + \epsilon \\
+&amp; Y = \alpha_0 \mathbf{1} + Z\alpha + \epsilon
+\end{aligned}
+\]</span> <strong>Understanding the sum of swuared residuals term of the parameterized lasso function:</strong> <span class="math display">\[
+\lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 = \sum_{i=1}^{n}\Big(y_i - \alpha_0 - \sum_{g=1}^{3}\sum_{j} \alpha^{(g)}_j D^{(g)}_{ij}\Big)^2 .
+\]</span></p>
+<strong>The lasso loss function can be represented by the deviation paramterization lasso loss function:</strong> $$
+<span class="math display">\[\begin{aligned}
+&amp; \hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j| \\
+
+&amp; \left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{lasso}}
+= \arg\min_{\alpha_0,\, \alpha} \; \lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 + \lambda \lVert \alpha \rVert_1 ,
+\quad \lVert \alpha \rVert_1 = \sum_{j=1}^{2}\lvert\alpha^{(1)}_j\rvert + \sum_{j=1}^{9}\lvert\alpha^{(2)}_j\rvert + \sum_{j=1}^{19}\lvert\alpha^{(3)}_j\rvert .
+\end{aligned}\]</span>
+<p>$$</p>
+<p><strong>True Coefficients in Deviation Coordinates:</strong></p>
+<p>For <span class="math inline">\(X_2\)</span>, the average of the true level means is <span class="math inline">\((0.5 + 2\cdot 1 + 3\cdot 1.75 + 4\cdot 2.75)/10 = 1.875\)</span>, so</p>
+<p><span class="math display">\[
+\alpha^{(2)}_{\text{true}} = \begin{cases}
+0.5 - 1.875 = -1.375 &amp; X_2 = 1 \\
+1 - 1.875 = -0.875 &amp; X_2 \in \{2, 3\} \\
+1.75 - 1.875 = -0.125 &amp; X_2 \in \{4, 5, 6\} \\
+2.75 - 1.875 = \phantom{-}0.875 &amp; X_2 \in \{7, 8, 9, 10\}
+\end{cases}
+\]</span></p>
+<p>Recall for the true model, <span class="math inline">\(\alpha^{(1)}_j = \alpha^{(3)}_j = 0\)</span> for every level of <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_3\)</span>. Lasso can recover the zeros for <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_3\)</span>, but it has no mechanism for setting <span class="math inline">\(\alpha^{(2)}_2 = \alpha^{(2)}_3\)</span> exactly, because it penalizes each <span class="math inline">\(\alpha_j\)</span> individually.</p>
+</div>
+</div>
+<div id="7a1db94d" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> deviation_code(series):</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">    Construct K-1 deviation-coded columns for a categorical variable with K levels. The last level is the omitted level (K-1).</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Get the cout of the ordered list of levels (1, 2, ..., K)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    levels <span class="op">=</span> series.cat.categories </span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    K <span class="op">=</span> <span class="bu">len</span>(levels)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># K = 3, 10, 20</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Converts each row's level to a index position: level 1 becomes 0, level 2 becomes 1, ..., level K becomes K-1</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    codes <span class="op">=</span> series.cat.codes</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Create a n x (K-1) deviaiton design matrix Z</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.zeros((<span class="bu">len</span>(series), K <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Construct deviaiton columns D_j = I_j - I_K and fills in one column at a time</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(K <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        <span class="co"># +1 for the corresponding level</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        Z[:, j] <span class="op">=</span> (codes <span class="op">==</span> j).astype(<span class="bu">int</span>) <span class="co"># puts a 1 in column j for every row whose level is j (the I_j part)</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        <span class="co"># -1 for the omitted level</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        Z[codes <span class="op">==</span> K <span class="op">-</span> <span class="dv">1</span>, j] <span class="op">=</span> <span class="op">-</span><span class="dv">1</span> <span class="co"># overwrites the rows in the last level with $-1$ in that column (the $-I_K$ part).</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Rows from any other level stay 0</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Give each column a meaningful name</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> [</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>series<span class="sc">.</span>name<span class="sc">}</span><span class="ss">_dev_</span><span class="sc">{</span>level<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> level <span class="kw">in</span> levels[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        Z,</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        columns<span class="op">=</span>columns,</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        index<span class="op">=</span>series.index</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Construct sub-matrices </span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>Z1 <span class="op">=</span> deviation_code(data[<span class="st">"X1"</span>])</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>Z2 <span class="op">=</span> deviation_code(data[<span class="st">"X2"</span>])</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>Z3 <span class="op">=</span> deviation_code(data[<span class="st">"X3"</span>])</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine all deviation columns (sub-matrices) to from full deviation design matrix Z</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> pd.concat([Z1, Z2, Z3], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the resulting design matrix</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>Z.head(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
 
 
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">X1_dev_1</th>
+<th data-quarto-table-cell-role="th">X1_dev_2</th>
+<th data-quarto-table-cell-role="th">X2_dev_1</th>
+<th data-quarto-table-cell-role="th">X2_dev_2</th>
+<th data-quarto-table-cell-role="th">X2_dev_3</th>
+<th data-quarto-table-cell-role="th">X2_dev_4</th>
+<th data-quarto-table-cell-role="th">X2_dev_5</th>
+<th data-quarto-table-cell-role="th">X2_dev_6</th>
+<th data-quarto-table-cell-role="th">X2_dev_7</th>
+<th data-quarto-table-cell-role="th">X2_dev_8</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">X3_dev_10</th>
+<th data-quarto-table-cell-role="th">X3_dev_11</th>
+<th data-quarto-table-cell-role="th">X3_dev_12</th>
+<th data-quarto-table-cell-role="th">X3_dev_13</th>
+<th data-quarto-table-cell-role="th">X3_dev_14</th>
+<th data-quarto-table-cell-role="th">X3_dev_15</th>
+<th data-quarto-table-cell-role="th">X3_dev_16</th>
+<th data-quarto-table-cell-role="th">X3_dev_17</th>
+<th data-quarto-table-cell-role="th">X3_dev_18</th>
+<th data-quarto-table-cell-role="th">X3_dev_19</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>-1.0</td>
+<td>-1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>-1.0</td>
+<td>-1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>-1.0</td>
+<td>-1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>-1.0</td>
+<td>-1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>...</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+<p>10 rows × 30 columns</p>
+</div>
+</div>
+</div>
+<div id="a2ba03a2" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the number of columns and rows</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Number of deviation columns:"</span>, Z.shape[<span class="dv">1</span>])</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Number of rows:"</span>, Z.shape[<span class="dv">0</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Check that each categorical var has K-1 columns</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"X1 columns:"</span>, Z1.shape[<span class="dv">1</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"X2 columns:"</span>, Z2.shape[<span class="dv">1</span>])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"X3 columns:"</span>, Z3.shape[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Number of deviation columns: 30
+Number of rows: 200
+X1 columns: 2
+X2 columns: 9
+X3 columns: 19</code></pre>
+</div>
+</div>
 </section>
+</section>
+<section id="step-2-tune-parameters-for-ordinary-lasso-fit-ordinary-lasso-for-a-single-simulated-dataset" class="level3" data-number="12.4.2">
+<h3 data-number="12.4.2" class="anchored" data-anchor-id="step-2-tune-parameters-for-ordinary-lasso-fit-ordinary-lasso-for-a-single-simulated-dataset"><span class="header-section-number">12.4.2</span> Step 2: Tune Parameters for Ordinary Lasso &amp; Fit Ordinary Lasso for a Single Simulated Dataset</h3>
+<p>Tuning the lasso penalty parameter <span class="math inline">\(\lambda\)</span> will be done using <strong>K-Fold Cross Validation</strong>.</p>
+<p>Recall: lasso penalty paramete <span class="math inline">\(\lambda\)</span> controls how strong or weak of a penalty we apply to each coefficient to shirnk it to zero. With the unweighted average deviation parameterization, the shrinkage of coefficents to zero is represented as shrinking the deviation coefficients to the unweighted average of the level means (overall mean).</p>
+<ul>
+<li><strong><span class="math inline">\(\lambda=0\)</span>:</strong> No shrinkage of <span class="math inline">\(\alpha\)</span> coefficients towards/exactly the unweighted average of the level means (overall mean).</li>
+<li><strong>Small <span class="math inline">\(\lambda\)</span>:</strong> Mild shrinkage of <span class="math inline">\(\alpha\)</span> coefficients towards/exactly the unweighted average of the level means (overall mean).</li>
+<li><strong>Large <span class="math inline">\(\lambda\)</span>:</strong> Strong shrinkage of <span class="math inline">\(\alpha\)</span> coefficients to be towards/exactly the unweighted average of the level means (overall mean).</li>
+<li><strong>very large <span class="math inline">\(\lambda\)</span>:</strong> Strong shrinkage of <span class="math inline">\(\alpha\)</span> all coefficients set to be exactly the unweighted average of the level means (overall mean), except fro the intercept coefficient <span class="math inline">\(\alpha_0\)</span>.</li>
+</ul>
+<p><strong><span class="math inline">\(\Lambda\)</span> Bias-Variance Trade-Off:</strong></p>
+<ul>
+<li>Small <span class="math inline">\(\lambda\)</span> (low bias, high variance): The fit is flexible enough to track the true level means, but with 30 deviation columns and <span class="math inline">\(n = 200\)</span> it also fits noise. Many of the 28 columns for <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_3\)</span>, whose true effects are zero, are estimated as nonzero, and the estimates change a lot from one simulated dataset to the next.</li>
+<li>Large <span class="math inline">\(\lambda\)</span> (high bias, low variance): Estimates are stable across datasets, but Coefficients are pulled too far toward the average of the level means. So real differences/effects get flattened, so the predictions are biased.</li>
+</ul>
+<p><strong><span class="math inline">\(K-Fold\)</span> Bias-Variance Trade-Off:</strong></p>
+<ul>
+<li>Large K-Fold: since the training sets are close to full size of the data, the training sets overlap heavily, so the fold errors are highly correlated and the estimate can have higher variance and lower bias.</li>
+<li>Small K-Fold: each fit uses less data, so there is higher bias and lower variance since the error estimate is considered pessimistically biased.</li>
+</ul>
+<p><strong>How K-Fold Cross Validation is Implimented:</strong></p>
+<p>Cross-validation chooses the <span class="math inline">\(\lambda\)</span> with the smallest prediction error (held out CV-MSE) for data the model has not been trained on, which is the value that best balances bias and variance.</p>
+<ol type="1">
+<li>Split the observations n into <span class="math inline">\(K\)</span> folds. We pick <span class="math inline">\(K=10\)</span> folds. Since <span class="math inline">\(n=200\)</span>, shuffle the 200 rows of observations and cut them into 10 folds of 20 rows of observations.</li>
+<li>For each fold iteration, a subset of the data held-out for testing. This is the testing set (validation set) which is the is the data the model has not been trained on. fit the lasso model on the remaining <span class="math inline">\(K-1\)</span> folds, in this case, <span class="math inline">\(K=9\)</span> folds, across a 1-dimensional grid of every possible <span class="math inline">\(\lambda\)</span> value. Since <span class="math inline">\(n=200\)</span>, 1 fold (20 rows) were used for testing and 9 folds (180 rows) were used for training the model.</li>
+<li>Compute the mean squared error on the held-out fold (fold of unseen data) for each <span class="math inline">\(\lambda\)</span>. For held-out rows <span class="math inline">\(i\)</span> in a fold, with prediction <span class="math inline">\(\hat y_i\)</span> predcited from testing data where <span class="math inline">\(m\)</span> is the number of held-out rows (20 per fold):</li>
+</ol>
+<p><span class="math display">\[\text{MSE} = \frac{1}{m}\sum_{i=1}^{m}\left(y_i - \hat y_i\right)^2\]</span></p>
+<ol start="3" type="1">
+<li>Averages the mean squared error across <span class="math inline">\(K\)</span> folds for each <span class="math inline">\(\lambda\)</span></li>
+<li>Pick the <span class="math inline">\(\lambda\)</span> with the lowest average CV-MSE (<span class="math inline">\(\lambda_{min}\)</span>), or the largest <span class="math inline">\(\lambda\)</span> within one standard error of the minimum (<span class="math inline">\(\lambda_{1se}\)</span>).</li>
+</ol>
+<div id="53176d14" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LassoCV</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> KFold(n_splits<span class="op">=</span><span class="dv">10</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>lasso_cv <span class="op">=</span> LassoCV(cv<span class="op">=</span>cv, fit_intercept<span class="op">=</span><span class="va">True</span>, max_iter<span class="op">=</span><span class="dv">100_000</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>lasso_cv.fit(Z, Y)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Chosen lambda (sklearn scale):"</span>, lasso_cv.alpha_)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Intercept:"</span>, lasso_cv.intercept_)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Split the 30 coefficients back into the three categorical vars</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>alpha_hat <span class="op">=</span> lasso_cv.coef_</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>alpha1_hat <span class="op">=</span> alpha_hat[:<span class="dv">2</span>]</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>alpha2_hat <span class="op">=</span> alpha_hat[<span class="dv">2</span>:<span class="dv">11</span>]</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>alpha3_hat <span class="op">=</span> alpha_hat[<span class="dv">11</span>:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Chosen lambda (sklearn scale): 0.01917675996691787
+Intercept: 1.9535396117463402</code></pre>
+</div>
+</div>
+<div id="de976510" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> lasso_path</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>alphas <span class="op">=</span> lasso_cv.alphas_              <span class="co"># descending</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>mse    <span class="op">=</span> lasso_cv.mse_path_            <span class="co"># (n_alphas, n_folds)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>K      <span class="op">=</span> mse.shape[<span class="dv">1</span>]</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>cvm  <span class="op">=</span> mse.mean(axis<span class="op">=</span><span class="dv">1</span>)                         <span class="co"># mean CV error</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>cvse <span class="op">=</span> mse.std(axis<span class="op">=</span><span class="dv">1</span>, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.sqrt(K)     <span class="co"># standard error of that mean</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>i_min <span class="op">=</span> cvm.argmin()                            <span class="co"># lambda.min</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>i_1se <span class="op">=</span> np.where(cvm <span class="op">&lt;=</span> cvm[i_min] <span class="op">+</span> cvse[i_min])[<span class="dv">0</span>][<span class="dv">0</span>]   <span class="co"># lambda.1se (largest alpha within 1 SE)</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of nonzero coefficients along the path (center first, since lasso_path has no intercept)</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>Zc <span class="op">=</span> Z.values <span class="op">-</span> Z.values.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>Yc <span class="op">=</span> np.asarray(Y) <span class="op">-</span> np.mean(Y)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>_, coefs, _ <span class="op">=</span> lasso_path(Zc, Yc, alphas<span class="op">=</span>alphas)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>nnz <span class="op">=</span> (np.<span class="bu">abs</span>(coefs) <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="op">-</span>np.log(alphas)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">4.5</span>))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>ax.errorbar(x, cvm, yerr<span class="op">=</span>cvse, fmt<span class="op">=</span><span class="st">"none"</span>, ecolor<span class="op">=</span><span class="st">"lightgray"</span>, capsize<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>ax.plot(x, cvm, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"red"</span>, markersize<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>ax.axvline(x[i_min], color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>ax.axvline(x[i_1se], color<span class="op">=</span><span class="st">"black"</span>, linestyle<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">-</span><span class="er">\</span><span class="vs">log</span><span class="kw">(</span><span class="er">\</span><span class="vs">lambda</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Mean-Squared Error"</span>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Top axis: number of nonzero coefficients</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax.twiny()</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>ax2.set_xlim(ax.get_xlim())</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>ticks <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="bu">len</span>(x) <span class="op">-</span> <span class="dv">1</span>, <span class="dv">10</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>ax2.set_xticks(x[ticks])</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>ax2.set_xticklabels(nnz[ticks])</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"lambda.min:"</span>, alphas[i_min], <span class="st">"nonzero:"</span>, nnz[i_min])</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"lambda.1se:"</span>, alphas[i_1se], <span class="st">"nonzero:"</span>, nnz[i_1se])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="final_exam_files/figure-html/cell-7-output-1.png" width="590" height="416" class="figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lambda.min: 0.01917675996691787 nonzero: 12
+lambda.1se: 0.03853057900779958 nonzero: 7</code></pre>
+</div>
+</div>
+</section>
+<section id="step-3-fit-ordinary-lasso-for-a-500-simulated-datasets" class="level3" data-number="12.4.3">
+<h3 data-number="12.4.3" class="anchored" data-anchor-id="step-3-fit-ordinary-lasso-for-a-500-simulated-datasets"><span class="header-section-number">12.4.3</span> Step 3: Fit Ordinary Lasso for a 500 Simulated Datasets</h3>
+<div id="9e07de93" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Import required packages</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LassoCV</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Define the data-generating function</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate_dataset(rng, n<span class="op">=</span><span class="dv">200</span>):</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate the three categorical predictors</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    X1 <span class="op">=</span> pd.Categorical(</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        rng.integers(<span class="dv">1</span>, <span class="dv">4</span>, size<span class="op">=</span>n),</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        categories<span class="op">=</span><span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">4</span>))</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    X2 <span class="op">=</span> pd.Categorical(</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>        rng.integers(<span class="dv">1</span>, <span class="dv">11</span>, size<span class="op">=</span>n),</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>        categories<span class="op">=</span><span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>))</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    X3 <span class="op">=</span> pd.Categorical(</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>        rng.integers(<span class="dv">1</span>, <span class="dv">21</span>, size<span class="op">=</span>n),</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>        categories<span class="op">=</span><span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">21</span>))</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># True level effects for X2</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    effect_by_level <span class="op">=</span> np.array([</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>        <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">1.75</span>, <span class="fl">1.75</span>,</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>        <span class="fl">1.75</span>, <span class="fl">2.75</span>, <span class="fl">2.75</span>, <span class="fl">2.75</span>, <span class="fl">2.75</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate the true mean for each observation</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    true_average <span class="op">=</span> effect_by_level[X2.codes]</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate independent standard normal errors</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>    noise <span class="op">=</span> rng.normal(loc<span class="op">=</span><span class="dv">0</span>, scale<span class="op">=</span><span class="dv">1</span>, size<span class="op">=</span>n)</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate the response variable</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    Y <span class="op">=</span> true_average <span class="op">+</span> noise</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Combine into a dataframe</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X1"</span>: X1,</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X2"</span>: X2,</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X3"</span>: X3,</span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Y"</span>: Y</span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data</span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Define the design matrix function</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_design_matrix(data):</span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    Z1 <span class="op">=</span> deviation_code(data[<span class="st">"X1"</span>])</span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    Z2 <span class="op">=</span> deviation_code(data[<span class="st">"X2"</span>])</span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>    Z3 <span class="op">=</span> deviation_code(data[<span class="st">"X3"</span>])</span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> pd.concat([Z1, Z2, Z3], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z</span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Run 500 simulated datasets</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>n_simulations <span class="op">=</span> <span class="dv">500</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="co"># Set random seed for reproducibility</span></span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">100</span>)</span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize storage</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a>simulation_results <span class="op">=</span> []</span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a>coefficient_results <span class="op">=</span> []</span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a><span class="co"># Repeat the simulation 500 times</span></span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sim <span class="kw">in</span> <span class="bu">range</span>(n_simulations):</span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate a new dataset</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a>    data_sim <span class="op">=</span> generate_dataset(rng, n<span class="op">=</span><span class="dv">200</span>)</span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Construct the deviation-coded design matrix</span></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a>    Z_sim <span class="op">=</span> create_design_matrix(data_sim)</span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extract response variable</span></span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a>    Y_sim <span class="op">=</span> data_sim[<span class="st">"Y"</span>]</span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Set up 10-fold cross-validation</span></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a>    cv <span class="op">=</span> KFold(</span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a>        n_splits<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a>        shuffle<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a>        random_state<span class="op">=</span>sim <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Tune and fit ordinary Lasso</span></span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a>    lasso_cv_sim <span class="op">=</span> LassoCV(</span>
+<span id="cb10-104"><a href="#cb10-104" aria-hidden="true" tabindex="-1"></a>        cv<span class="op">=</span>cv,</span>
+<span id="cb10-105"><a href="#cb10-105" aria-hidden="true" tabindex="-1"></a>        fit_intercept<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-106"><a href="#cb10-106" aria-hidden="true" tabindex="-1"></a>        max_iter<span class="op">=</span><span class="dv">100_000</span></span>
+<span id="cb10-107"><a href="#cb10-107" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-108"><a href="#cb10-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-109"><a href="#cb10-109" aria-hidden="true" tabindex="-1"></a>    lasso_cv_sim.fit(Z_sim, Y_sim)</span>
+<span id="cb10-110"><a href="#cb10-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-111"><a href="#cb10-111" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extract estimated parameters</span></span>
+<span id="cb10-112"><a href="#cb10-112" aria-hidden="true" tabindex="-1"></a>    lambda_hat <span class="op">=</span> lasso_cv_sim.alpha_</span>
+<span id="cb10-113"><a href="#cb10-113" aria-hidden="true" tabindex="-1"></a>    intercept_hat <span class="op">=</span> lasso_cv_sim.intercept_</span>
+<span id="cb10-114"><a href="#cb10-114" aria-hidden="true" tabindex="-1"></a>    alpha_hat <span class="op">=</span> lasso_cv_sim.coef_</span>
+<span id="cb10-115"><a href="#cb10-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-116"><a href="#cb10-116" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Calculate minimum average CV-MSE</span></span>
+<span id="cb10-117"><a href="#cb10-117" aria-hidden="true" tabindex="-1"></a>    cv_mse <span class="op">=</span> lasso_cv_sim.mse_path_.mean(axis<span class="op">=</span><span class="dv">1</span>).<span class="bu">min</span>()</span>
+<span id="cb10-118"><a href="#cb10-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-119"><a href="#cb10-119" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Store simulation results</span></span>
+<span id="cb10-120"><a href="#cb10-120" aria-hidden="true" tabindex="-1"></a>    simulation_results.append({</span>
+<span id="cb10-121"><a href="#cb10-121" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Simulation"</span>: sim <span class="op">+</span> <span class="dv">1</span>,</span>
+<span id="cb10-122"><a href="#cb10-122" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Lambda"</span>: lambda_hat,</span>
+<span id="cb10-123"><a href="#cb10-123" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Intercept"</span>: intercept_hat,</span>
+<span id="cb10-124"><a href="#cb10-124" aria-hidden="true" tabindex="-1"></a>        <span class="st">"CV_MSE"</span>: cv_mse,</span>
+<span id="cb10-125"><a href="#cb10-125" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Nonzero_Coefficients"</span>: np.<span class="bu">sum</span>(</span>
+<span id="cb10-126"><a href="#cb10-126" aria-hidden="true" tabindex="-1"></a>            np.<span class="bu">abs</span>(alpha_hat) <span class="op">&gt;</span> <span class="fl">1e-8</span></span>
+<span id="cb10-127"><a href="#cb10-127" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb10-128"><a href="#cb10-128" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb10-129"><a href="#cb10-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-130"><a href="#cb10-130" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Store all 30 estimated coefficients</span></span>
+<span id="cb10-131"><a href="#cb10-131" aria-hidden="true" tabindex="-1"></a>    coefficient_results.append(alpha_hat)</span>
+<span id="cb10-132"><a href="#cb10-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-133"><a href="#cb10-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-134"><a href="#cb10-134" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-135"><a href="#cb10-135" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Convert results into dataframes</span></span>
+<span id="cb10-136"><a href="#cb10-136" aria-hidden="true" tabindex="-1"></a><span class="co"># --------------------------------------------------</span></span>
+<span id="cb10-137"><a href="#cb10-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-138"><a href="#cb10-138" aria-hidden="true" tabindex="-1"></a>simulation_results <span class="op">=</span> pd.DataFrame(simulation_results)</span>
+<span id="cb10-139"><a href="#cb10-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-140"><a href="#cb10-140" aria-hidden="true" tabindex="-1"></a>coefficient_results <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb10-141"><a href="#cb10-141" aria-hidden="true" tabindex="-1"></a>    coefficient_results,</span>
+<span id="cb10-142"><a href="#cb10-142" aria-hidden="true" tabindex="-1"></a>    columns<span class="op">=</span>Z_sim.columns</span>
+<span id="cb10-143"><a href="#cb10-143" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-144"><a href="#cb10-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-145"><a href="#cb10-145" aria-hidden="true" tabindex="-1"></a><span class="co"># Display results</span></span>
+<span id="cb10-146"><a href="#cb10-146" aria-hidden="true" tabindex="-1"></a>simulation_results.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Simulation</th>
+<th data-quarto-table-cell-role="th">Lambda</th>
+<th data-quarto-table-cell-role="th">Intercept</th>
+<th data-quarto-table-cell-role="th">CV_MSE</th>
+<th data-quarto-table-cell-role="th">Nonzero_Coefficients</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>1</td>
+<td>0.015014</td>
+<td>1.843897</td>
+<td>1.111084</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>0.016694</td>
+<td>1.995240</td>
+<td>1.070571</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>3</td>
+<td>0.020476</td>
+<td>1.963148</td>
+<td>1.020750</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>4</td>
+<td>0.013557</td>
+<td>1.832077</td>
+<td>1.032724</td>
+<td>16</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>5</td>
+<td>0.019454</td>
+<td>1.842437</td>
+<td>1.029663</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-4-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets" class="level3" data-number="12.4.4">
+<h3 data-number="12.4.4" class="anchored" data-anchor-id="step-4-evaluate-the-ordinary-lasso-performance-on-500-simulated-datasets"><span class="header-section-number">12.4.4</span> Step 4: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets</h3>
+</section>
+</section>
+<section id="method-2--" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="method-2--"><span class="header-section-number">12.5</span> Method 2 - …:</h2>
+</section>
+<section id="method-3--" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="method-3--"><span class="header-section-number">12.6</span> Method 3 - …:</h2>
+
+
 </section>
 
 </main> <!-- /main -->
