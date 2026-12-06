@@ -169,18 +169,20 @@ $\epsilon \sim N(0,1)$ represents the noise in the data where each row of a give
 
 ## Method 1 - Ordinary Lasso:
 
-The **lasso** (Least Absolute Shrinkage and Selection Operator) uses the $L_1$ penalty (norm). Its objective function is given by:
+The **lasso** (Least Absolute Shrinkage and Selection Operator) uses the $L_1$ penalty (norm). The **objective function** is given by:
 
 $$
 \hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j|
 $$ {#eq-lasso}
 
-* $\lambda$ is the penatly tuning parameter which controls how heavily the penalty is applied to the coefficients.
+::: {.callout-note title="The Penalty Term"}
+$\lambda$ is the penatly tuning parameter which controls how heavily the penalty is applied to the coefficients.
 
-    - **$\lambda=0$:** No shrinkage of $\beta$ coefficients towards/exactly zero. 
-    - **Small $\lambda$:** Mild shrinkage of $\beta$ coefficients towards/exactly zero. Most Coefficients non=zero.
-    - **Large $\lambda$:** Strong shrinkage of $\beta$ coefficients to be towards/exactly zero. 
-    - **very large $\lambda$:** Strong shrinkage of $\beta$ all coefficients set to be exactly zero except fro the intercept coefficient $\beta_0$.
+* **$\lambda=0$:** No shrinkage of $\beta$ coefficients towards/exactly zero. 
+* **Small $\lambda$:** Mild shrinkage of $\beta$ coefficients towards/exactly zero. Most Coefficients non=zero.
+* **Large $\lambda$:** Strong shrinkage of $\beta$ coefficients to be towards/exactly zero. 
+* **very large $\lambda$:** Strong shrinkage of $\beta$ all coefficients set to be exactly zero except fro the intercept coefficient $\beta_0$.
+:::
 
 The regularization method which will be used is the Ordinary Lasso. The ordinary lasso will serve as a benchmark and will be compared with regularization method 2 and regularization method 3. Lasso is an appropriate choice for the benchmark because the truth is sparse in $X_1$ and $X_3$, meaning $X_1$ and $X_3$ had no effect on the model since these predictors were dropped out of the model. Therefore, Lasso is a natural choice when considering variable selection. Lasso penalizes $\beta$ coefficients, where certain coefficients are shrunk exactly to zero.
 
@@ -591,6 +593,8 @@ alpha3_hat = alpha_hat[11:]
 ```
 
 ```{python}
+#| code-fold: true
+
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.linear_model import lasso_path
@@ -636,6 +640,8 @@ print("lambda.1se:", alphas[i_1se], "nonzero:", nnz[i_1se])
 ```
 
 ```{python}
+#| code-fold: true
+
 # Lasso Coefficient Path Plot
 
 import matplotlib.pyplot as plt
@@ -704,6 +710,250 @@ ax_top.set_xlabel("Number of Nonzero Coefficients")
 
 plt.tight_layout()
 plt.show()
+```
+
+```{python}
+#| code-fold: true
+
+# Lasso Coefficient Path Plot by Predictor
+
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.linear_model import lasso_path
+from matplotlib.lines import Line2D
+
+# Retrieve lambda values from cross-validation
+alphas = lasso_cv.alphas_
+
+# Center Z and Y to account for the unpenalized intercept
+Zc = Z.values - Z.values.mean(axis=0)
+Yc = np.asarray(Y) - np.mean(Y)
+
+# Calculate coefficient paths
+_, coefs, _ = lasso_path(
+    Zc,
+    Yc,
+    alphas=alphas,
+    max_iter=100_000
+)
+
+# Calculate number of nonzero coefficients
+nnz = (np.abs(coefs) > 1e-8).sum(axis=0)
+
+# Transform lambda
+x = -np.log(alphas)
+
+# Define coefficient groups
+groups = {
+    r"$X_1$ (2 coefficients)": (0, 2, "blue"),
+    r"$X_2$ (9 coefficients)": (2, 11, "red"),
+    r"$X_3$ (19 coefficients)": (11, 30, "green")
+}
+
+# Create plot
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Plot coefficient paths by predictor
+for label, (start, end, color) in groups.items():
+
+    for j in range(start, end):
+        ax.plot(
+            x,
+            coefs[j, :],
+            color=color,
+            linewidth=1.3,
+            alpha=0.8
+        )
+
+# Mark optimal lambda
+lambda_min = lasso_cv.alpha_
+
+ax.axvline(
+    -np.log(lambda_min),
+    color="black",
+    linestyle="--",
+    linewidth=1.5
+)
+
+# Add horizontal reference line
+ax.axhline(0, color="gray", linewidth=0.7, alpha=0.5)
+
+# Axis labels and title
+ax.set_xlabel(r"$-\log(\lambda)$", fontsize=12)
+ax.set_ylabel("Estimated Deviation Coefficients", fontsize=12)
+ax.set_title("Lasso Coefficient Paths by Predictor", fontsize=14)
+
+# Create custom legend
+legend_handles = [
+    Line2D([0], [0], color=color, lw=2, label=label)
+    for label, (start, end, color) in groups.items()
+]
+
+legend_handles.append(
+    Line2D(
+        [0], [0],
+        color="black",
+        linestyle="--",
+        lw=1.5,
+        label=r"$\lambda_{\min}$"
+    )
+)
+
+ax.legend(handles=legend_handles, title="Predictors")
+
+# Add top axis showing number of nonzero coefficients
+ax_top = ax.twiny()
+ax_top.set_xlim(ax.get_xlim())
+
+ticks = np.linspace(0, len(x) - 1, 10).astype(int)
+
+ax_top.set_xticks(x[ticks])
+ax_top.set_xticklabels(nnz[ticks])
+ax_top.set_xlabel("Number of Nonzero Coefficients")
+
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| code-fold: true
+
+# Lasso Coefficient Path Plot with Individual Level Labels
+
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.linear_model import lasso_path
+from matplotlib.lines import Line2D
+from adjustText import adjust_text
+
+# Retrieve lambda values from cross-validation
+alphas = lasso_cv.alphas_
+
+# Center Z and Y to account for the unpenalized intercept
+Zc = Z.values - Z.values.mean(axis=0)
+Yc = np.asarray(Y) - np.mean(Y)
+
+# Calculate coefficient paths
+_, coefs, _ = lasso_path(
+    Zc,
+    Yc,
+    alphas=alphas,
+    max_iter=100_000
+)
+
+# Calculate number of nonzero coefficients
+nnz = (np.abs(coefs) > 1e-8).sum(axis=0)
+
+# Transform lambda
+x = -np.log(alphas)
+
+# Define coefficient groups
+groups = {
+    r"$X_1$": (0, 2, "blue"),
+    r"$X_2$": (2, 11, "red"),
+    r"$X_3$": (11, 30, "green")
+}
+
+# Create plot
+fig, ax = plt.subplots(figsize=(13, 7))
+
+# Store text labels for overlap adjustment
+texts = []
+
+# Plot coefficient paths and label each line
+for variable, (start, end, color) in groups.items():
+
+    for j in range(start, end):
+
+        # Plot coefficient path
+        ax.plot(
+            x,
+            coefs[j, :],
+            color=color,
+            linewidth=1.3,
+            alpha=0.8
+        )
+
+        # Get the corresponding column name
+        column_name = Z.columns[j]
+
+        # Convert column name into a readable label
+        level_label = column_name.replace("_dev_", " level ")
+
+        # Label the right endpoint of the coefficient path
+        texts.append(
+            ax.text(
+                x[-1],
+                coefs[j, -1],
+                level_label,
+                color=color,
+                fontsize=8
+            )
+        )
+
+# Mark optimal lambda
+lambda_min = lasso_cv.alpha_
+
+ax.axvline(
+    -np.log(lambda_min),
+    color="black",
+    linestyle="--",
+    linewidth=1.5
+)
+
+# Add horizontal reference line
+ax.axhline(0, color="gray", linewidth=0.7, alpha=0.5)
+
+# Adjust labels to reduce overlap
+adjust_text(
+    texts,
+    ax=ax,
+    arrowprops=dict(
+        arrowstyle="-",
+        color="gray",
+        lw=0.5
+    )
+)
+
+# Extend horizontal axis to make room for labels
+ax.set_xlim(x[0], x[-1] + 1.5)
+
+# Axis labels and title
+ax.set_xlabel(r"$-\log(\lambda)$", fontsize=12)
+ax.set_ylabel("Estimated Deviation Coefficients", fontsize=12)
+ax.set_title("Lasso Coefficient Paths by Predictor and Level", fontsize=14)
+
+# Create custom legend
+legend_handles = [
+    Line2D([0], [0], color=color, lw=2, label=variable)
+    for variable, (start, end, color) in groups.items()
+]
+
+legend_handles.append(
+    Line2D(
+        [0], [0],
+        color="black",
+        linestyle="--",
+        lw=1.5,
+        label=r"$\lambda_{\min}$"
+    )
+)
+
+ax.legend(handles=legend_handles, title="Predictors")
+
+# Add top axis showing number of nonzero coefficients
+ax_top = ax.twiny()
+ax_top.set_xlim(ax.get_xlim())
+
+ticks = np.linspace(0, len(x) - 1, 10).astype(int)
+
+ax_top.set_xticks(x[ticks])
+ax_top.set_xticklabels(nnz[ticks])
+ax_top.set_xlabel("Number of Nonzero Coefficients")
+
+plt.tight_layout()
+plt.show()
+
 ```
 
 ### Step 3: Fit Ordinary Lasso for a 500 Simulated Datasets
@@ -829,23 +1079,6 @@ for sim in range(n_simulations):
     # Calculate minimum average CV-MSE
     cv_mse = lasso_cv_sim.mse_path_.mean(axis=1).min()
 
-    # Count nonzero coefficients separately for each predictor
-    simulation_results.append({
-    "Simulation": sim + 1,
-    "Lambda": lambda_hat,
-    "Intercept": intercept_hat,
-    "CV_MSE": cv_mse,
-
-    # Total nonzero coefficients
-    "Nonzero_Coefficients": np.sum(np.abs(alpha_hat) > 1e-8),
-
-    # Nonzero coefficients by predictor
-    "Nonzero_X1": np.sum(np.abs(alpha_hat[:2]) > 1e-8),
-    "Nonzero_X2": np.sum(np.abs(alpha_hat[2:11]) > 1e-8),
-    "Nonzero_X3": np.sum(np.abs(alpha_hat[11:]) > 1e-8)
-    })
-
-    '''
     # Store simulation results
     simulation_results.append({
         "Simulation": sim + 1,
@@ -856,12 +1089,10 @@ for sim in range(n_simulations):
             np.abs(alpha_hat) > 1e-8
         )
     })
-    '''
+
     # Store all 30 estimated coefficients
     coefficient_results.append(alpha_hat)
     
-
-
 # --------------------------------------------------
 # 4. Convert results into dataframes
 # --------------------------------------------------
@@ -885,10 +1116,119 @@ print("Coefficient results shape:", coefficient_results.shape)
 
 ### Step 4: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets
 
-For a simulated dataset fitted on the model which has exactly 9 nonzero coefficients (like in the true model), it does not necessarily mean Lasso selected the correct coefficients. It might have retained some irrelevant coefficients from $X_1$ or $X_3$ while incorrectly eliminating some true $X_2$ coefficients. Therefore, using the unwieghted average deviation paramterization with ordinary lasso regularization does not guarantee variable selection. 
+For a simulated dataset fitted on the model which has exactly 9 nonzero coefficients (like in the true model), it does not necessarily mean Lasso selected the correct coefficients. It might have retained some irrelevant coefficients from $X_1$ or $X_3$ while incorrectly eliminating some true $X_2$ coefficients. Therefore, using the unweighted average deviation paramterization with ordinary lasso regularization does not guarantee variable selection. 
 
 Lasso is also unable to know which levels whould be fused together within each categorical variable together like how levels 2 and 3 for the categorical variable $X_2$ are fused togeher while levels 4, 5, and 6 for the categorical variable $X_2$ are fused togeher, etc. for the true model. 
 
-## Method 2 - ...:
+## Method 2 - Category Fusion from Tutz & Gertheiss (2016)
 
-## Method 3 - ...:
+The ordinary lasso penalizes each coefficient on its own, so it can only set a coefficient to zero. It cannot set two non-zero level effects equal to each other. The fusion penalty places an $L_1$ penalty on the **differences between pairs of level effects**. Just as the lasso produces exact zeros in $\beta_j$, the fusion penalty produces exact zeros in $\beta_r - \beta_s$, so levels with the same estimated effect are fused into a cluster.
+
+For categorical predictor $g$ with $K_g$ levels, let $\beta^{(g)}_r$ be the effect of level $r$ on the response, $r = 1,\dots,K_g$. In the notation of Tutz & Gertheiss (2016), predictor $j$ has levels $0,\dots,k_j$ with $\beta_{j0}=0$ for the reference level, so $K_g = k_j+1$. 
+
+$k_j$ is the number of non-reference levels of a categorical variable. Per predictor with $K_g = k_j+1$ levels there are $K_g(K_g-1)/2$ pairs. For our data generation model, that's 3, 45, and 190 pairs for $X_1,X_2,X_3$ respectively.
+
+::: {.callout-note title="Behvaior of Category Fusion"}
+**Category Fusion Behavior:**
+
+The penalty term is an $L_1$ norm on pairwise differences, $|\beta_{jr}-\beta_{js}|$. Like the lasso, which gives exact zeros in the coefficient $\beta$, category fusion gives exact zeros in the differences. So estimated effects become exactly equal and levels form clusters, becoming fused together. This can be interpreted as levels with similar effects are pulled together into clusters. However, as shown previously, Lasso does not have the ability to fuse specific levels within a categorical variable together.
+
+**Variable Selection Behavior:**
+
+The sum runs over all $K_g = k_j+1$ categories, including the reference with $\beta_{j0}=0$. If all levels fuse into one cluster, every coefficient equals the reference's zero, so the associated categorical variable drops out. If a categorical variable's levels fuse into two or more distinct clusters, it is kept in the model. Therefore, category fusion allows for specific categorical variables to be kept in the model or removed in the model.
+:::
+
+The **objective function** is given by:
+
+$$
+\left(\hat{\beta}_0, \hat{\beta}\right)_{\text{fusion}}
+= \arg\min_{\beta_0,\,\beta}\; \frac{1}{2n}\lVert Y - \beta_0\mathbf{1} - X\beta\rVert_2^2
++ \lambda \sum_{g=1}^{3}\sum_{r<s} w^{(g)}_{rs}\,\bigl|\beta^{(g)}_r - \beta^{(g)}_s\bigr|
+$$ {#eq-fusion}
+
+* Note: all levels are assumed to be nominal rather than ordinal since we are assuming we do not know the truth about the true model.
+* $X$ is the design matrix for the chosen parameterization, and the intercept $\beta_0$ is not penalized.
+* The squared-error term is scaled by $\frac{1}{2n}$ to match scikit-learn's convention for the lasso, so the $\lambda$ values of the two methods are on the same scale. In the unscaled form of @eq-lasso, the equivalent value is $2n\lambda$.
+
+::: {.callout-note title="The Penalty Term"}
+The fusion penalty term $\lambda$ acts on $\sum_g\sum_{r<s} w^{(g)}_{rs}\,|\beta^{(g)}_r - \beta^{(g)}_s|$ acts on the differences between coefficients which are pairs of level effects. So $\lambda$ controls how many levels are merged into clusters, not just how many coefficients are zero.
+
+* **$\lambda=0$:** No penalty, so this is the ordinary least squares fit. Every level of every variable gets its own free effect, so there are no fused levels (for $X_2$, 10 clusters).
+* **Small $\lambda$:** Mild fusion. Levels with the most similar estimated effects start to merge, and these are mostly noise levels of $X_1$ and $X_3$. Most levels of $X_2$ are still separate, so the real clusters (for example levels 2 and 3) are only partly recovered. The variance is high.
+* **Moderate $\lambda$:** Levels with similar effects fuse into clusters, and the number of clusters per variable falls. Ideally $X_2$ settles at 4 clusters while $X_1$ and $X_3$ collapse toward 1. This is the range where the truth can be recovered.
+* **Large $\lambda$:** Strong fusion. Even levels with truly different effects are merged, so real differences in $X_2$ are flattened (high bias, low variance). Variables whose levels all fuse into one cluster are dropped.
+* **Very large $\lambda$ ($\lambda\to\infty$):** All levels of every variable fuse into one cluster.
+:::
+
+**The weight is defined by:**
+
+$$
+w^{(g)}_{rs} = \frac{1}{K_g}\sqrt{\frac{n^{(g)}_r + n^{(g)}_s}{n}},
+$$
+
+where $n^{(g)}_r$ is the number of observations in level $r$ of categorical variable $g$. The factor $1/K_g$ prevents categorical predictors with many levels, which have many more pairs, from being penalized disproportionately. The weights are computed once from the training data and held fixed during cross-validation.
+
+**The Pair-Difference penalty term can be represented as a matrix by:**
+
+The sum runs over **all pairs** of levels within each categorical predictor $\sum_{g}\sum_{r<s} w^{(g)}_{rs}\bigl|\beta^{(g)}_r-\beta^{(g)}_s\bigr|$: 
+
+* $\binom{3}{2}=3$ pairs for $X_1$
+* $\binom{10}{2}=45$ for $X_2$
+* $\binom{20}{2}=190$ for $X_3$
+* So, 238 penalty terms in total
+
+Stack all 238 weighted differences into one matrix. For categorical predictor $g$, let $D_g$ be the $\binom{K_g}{2} \times K_g$ pair-difference matrix. Each row corresponds to one pair of levels $(r,s)$ with $r<s$, and the entry in column $k$ is
+
+$$
+\left[D_g\right]_{(r,s),\,k} = \begin{cases} \phantom{-}1 & \text{if } k = r \\ -1 & \text{if } k = s \\ \phantom{-}0 & \text{if } k \neq r \text{ and } k \neq s \end{cases}
+$$
+
+So the row for $(r,s)$ picks out the difference between the effects of levels $r$ and $s$, and the differences are $D_g\beta^{(g)}$ given by:
+
+$$
+D_g\beta^{(g)} = \begin{bmatrix} \vdots \\ \beta^{(g)}_r - \beta^{(g)}_s \\ \vdots \end{bmatrix}_{\binom{K_g}{2}\times 1}.
+$$
+
+**Example for $X_1$ ($K_1=3$ levels, 3 pairs):**
+
+$$
+\begin{array}{r}
+(r,s)=(1,2) \\ (r,s)=(1,3) \\ (r,s)=(2,3)
+\end{array}
+\;
+\begin{bmatrix}
+\phantom{-}1 & -1 & \phantom{-}0 \\
+\phantom{-}1 & \phantom{-}0 & -1 \\
+\phantom{-}0 & \phantom{-}1 & -1
+\end{bmatrix}
+\begin{bmatrix} \beta^{(1)}_1 \\ \beta^{(1)}_2 \\ \beta^{(1)}_3 \end{bmatrix}
+=
+\begin{bmatrix}
+\beta^{(1)}_1 - \beta^{(1)}_2 \\
+\beta^{(1)}_1 - \beta^{(1)}_3 \\
+\beta^{(1)}_2 - \beta^{(1)}_3
+\end{bmatrix}
+$$
+
+For $X_2$ the matrix is $45 \times 10$ and for $X_3$ it is $190 \times 20$, built the same way.
+
+If the model is fit with coefficients $\gamma^{(g)}$ under some parameterization, so that the level effects are $\beta^{(g)} = C_g\gamma^{(g)}$ for a known $K_g \times (\text{columns})$ matrix $C_g$, then the penalty in @eq-fusion is
+
+$$
+\sum_{g}\sum_{r<s} w^{(g)}_{rs}\bigl|\beta^{(g)}_r-\beta^{(g)}_s\bigr| = \lVert W P\,\gamma\rVert_1, \qquad
+P = \begin{bmatrix} D_1C_1 & 0 & 0\\ 0 & D_2C_2 & 0\\ 0 & 0 & D_3C_3 \end{bmatrix}_{238\times p},
+$$
+
+with $W = \text{diag}(w_{rs}^{(g)})$. Written this way, the objective is a convex problem: a least-squares term plus the $L_1$ norm of a linear map of the coefficients. This is not a standard lasso, so it cannot be fit with `LassoCV` in pyhton. We solve it with the convex solver `cvxpy` in python instead.
+
+The code below uses the unweighted average (deviation) design matrix $Z$ from Method 1, with $\gamma=\alpha$ and $C_g = \begin{bmatrix} I_{K_g-1} \\ -\mathbf{1}^\top \end{bmatrix}$. This only affects how the level effects are recovered from the coefficients. Changing the parameterization later means changing $C_g$ and the design matrix, and the penalty stays the same.
+
+### Step 1: Parameterize the Category Fusion
+
+### Step 2: Tune Parameters for Category Fusion & Fit Category Fusion for a Single Simulated Dataset
+
+### Step 3: Fit Category Fusion for a 500 Simulated Datasets
+
+### Step 4: Evaluate the Category Fusion Performance on 500 Simulated Datasets
+
+## Method 3 - ...
