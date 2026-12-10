@@ -58,5 +58,14 @@
   },
   "final_exam.qmd": {
     "final_exam.html": "ae68eb4e"
+  },
+  "final_exam_appendix.qmd": {
+    "final_exam_appendix.html": "c5abd52d"
+  },
+  "category_fusion_500_data_sim_code.qmd": {
+    "category_fusion_500_data_sim_code.html": "9f7e5a92"
+  },
+  "group_lasso_500_data_sim_code.qmd": {
+    "group_lasso_500_data_sim_code.html": "d44b12db"
   }
 }

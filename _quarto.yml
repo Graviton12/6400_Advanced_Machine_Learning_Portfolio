@@ -33,6 +33,9 @@ book:
     - part: "Final Exam"
       chapters:
       - final_exam.qmd
+      - category_fusion_500_data_sim_code.qmd
+      - group_lasso_500_data_sim_code.qmd
+      - final_exam_appendix.qmd
     - summary.qmd
     - references.qmd
     - part: "Appendix"

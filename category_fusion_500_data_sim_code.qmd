@@ -1,0 +1,345 @@
+# Final Exam - Code Chunk for Simulating 500 Datasets For Category Fusion
+
+Below is the code chunk for simulating 500 Datasets using nominal category fusion.
+
+```python
+#| code-fold: true
+
+# --------------------------------------------------
+# 1. Import required packages
+# --------------------------------------------------
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+
+from sklearn.model_selection import KFold
+import os
+
+# --------------------------------------------------
+# 2. Set up the simulation
+# --------------------------------------------------
+
+n_simulations = 500
+n = 200
+n_folds = 10
+
+# Use the same lambda grid as Method 1
+lambda_grid = lasso_cv.alphas_.copy()
+
+# Reproducible, independent random seeds
+seed_sequence = np.random.SeedSequence(2344)
+simulation_seeds = seed_sequence.spawn(n_simulations)
+
+# Fusion tolerance for identifying clusters
+fusion_tolerance = 1e-5
+
+# --------------------------------------------------
+# 3. Define a faster category fusion fitting function
+# --------------------------------------------------
+
+def fit_fusion_path(Z_train, Y_train, WP, lambda_grid):
+
+    Z_train = np.asarray(Z_train, dtype=float)
+    Y_train = np.asarray(Y_train, dtype=float).ravel()
+
+    n_train, p = Z_train.shape
+
+    # Define optimization variables
+    alpha = cp.Variable(p)
+    intercept = cp.Variable()
+
+    # Lambda is a parameter so the problem only needs
+    # to be constructed once for each training fold
+    lam = cp.Parameter(nonneg=True)
+
+    # Category fusion objective
+    residuals = Y_train - intercept - Z_train @ alpha
+
+    loss = (
+        cp.sum_squares(residuals) / (2 * n_train)
+        + lam * cp.norm1(WP @ alpha)
+    )
+
+    problem = cp.Problem(cp.Minimize(loss))
+
+    # Store validation predictions for every lambda
+    predictions = []
+
+    for value in lambda_grid:
+
+        lam.value = float(value)
+
+        problem.solve(
+            solver=cp.CLARABEL,
+            warm_start=True
+        )
+
+        if problem.status not in [
+            "optimal", "optimal_inaccurate"
+        ]:
+            raise RuntimeError(
+                f"Fusion optimization failed: {problem.status}"
+            )
+
+        predictions.append(
+            (intercept.value, alpha.value.copy())
+        )
+
+    return predictions
+
+# --------------------------------------------------
+# 4. Define the function for one simulated dataset
+# --------------------------------------------------
+
+def one_fusion_sim(sim, seed):
+
+    # Generate a fresh dataset
+    rng = np.random.default_rng(seed)
+
+    data_sim = generate_dataset(rng, n=n)
+
+    # Construct deviation design matrix
+    Z_sim = create_design_matrix(data_sim).to_numpy()
+
+    # Extract response
+    Y_sim = data_sim["Y"].to_numpy()
+
+    # --------------------------------------------------
+    # 4A. Set up 10-fold cross-validation
+    # --------------------------------------------------
+
+    cv = KFold(
+        n_splits=n_folds,
+        shuffle=True,
+        random_state=sim + 1
+    )
+
+    cv_mse = np.zeros(
+        (len(lambda_grid), n_folds)
+    )
+
+    # --------------------------------------------------
+    # 4B. Run cross-validation
+    # --------------------------------------------------
+
+    for fold, (train_idx, val_idx) in enumerate(
+        cv.split(Z_sim)
+    ):
+
+        # Separate training and validation observations
+        Z_train = Z_sim[train_idx]
+        Z_val = Z_sim[val_idx]
+
+        Y_train = Y_sim[train_idx]
+        Y_val = Y_sim[val_idx]
+
+        data_train = data_sim.iloc[train_idx]
+
+        # Construct penalty matrix using training data only
+        WP_train, _, _ = create_fusion_penalty(
+            data_train
+        )
+
+        # Fit all candidate lambdas
+        fitted_models = fit_fusion_path(
+            Z_train,
+            Y_train,
+            WP_train,
+            lambda_grid
+        )
+
+        # Calculate validation MSE for each lambda
+        for j, (intercept_hat, alpha_hat) in enumerate(
+            fitted_models
+        ):
+
+            Y_pred = (
+                intercept_hat
+                + Z_val @ alpha_hat
+            )
+
+            cv_mse[j, fold] = np.mean(
+                (Y_val - Y_pred) ** 2
+            )
+
+    # --------------------------------------------------
+    # 4C. Select lambda.min
+    # --------------------------------------------------
+
+    mean_cv_mse = cv_mse.mean(axis=1)
+
+    i_min = np.argmin(mean_cv_mse)
+
+    lambda_min = lambda_grid[i_min]
+
+    min_cv_mse = mean_cv_mse[i_min]
+
+    # --------------------------------------------------
+    # 4D. Refit using the entire simulated dataset
+    # --------------------------------------------------
+
+    WP_full, _, _ = create_fusion_penalty(
+        data_sim
+    )
+
+    full_model = fit_fusion_path(
+        Z_sim,
+        Y_sim,
+        WP_full,
+        [lambda_min]
+    )
+
+    intercept_fusion, alpha_fusion = full_model[0]
+
+    # --------------------------------------------------
+    # 4E. Recover estimated level effects
+    # --------------------------------------------------
+
+    C1 = np.vstack([
+        np.eye(2),
+        -np.ones((1, 2))
+    ])
+
+    C2 = np.vstack([
+        np.eye(9),
+        -np.ones((1, 9))
+    ])
+
+    C3 = np.vstack([
+        np.eye(19),
+        -np.ones((1, 19))
+    ])
+
+    alpha1 = alpha_fusion[:2]
+    alpha2 = alpha_fusion[2:11]
+    alpha3 = alpha_fusion[11:]
+
+    beta1 = C1 @ alpha1
+    beta2 = C2 @ alpha2
+    beta3 = C3 @ alpha3
+
+    beta_fusion = np.concatenate([
+        beta1,
+        beta2,
+        beta3
+    ])
+
+    # --------------------------------------------------
+    # 4F. Count the number of fused clusters
+    # --------------------------------------------------
+
+    def count_clusters(beta, tolerance=1e-5):
+
+        beta_sorted = np.sort(beta)
+
+        return (
+            1
+            + np.sum(
+                np.diff(beta_sorted) > tolerance
+            )
+        )
+
+    clusters_X1 = count_clusters(beta1, fusion_tolerance)
+    clusters_X2 = count_clusters(beta2, fusion_tolerance)
+    clusters_X3 = count_clusters(beta3, fusion_tolerance)
+
+    # --------------------------------------------------
+    # 4G. Store results for this simulation
+    # --------------------------------------------------
+
+    return {
+
+        "summary": {
+            "Simulation": sim + 1,
+            "Lambda": lambda_min,
+            "Intercept": intercept_fusion,
+            "CV_MSE": min_cv_mse,
+            "Clusters_X1": clusters_X1,
+            "Clusters_X2": clusters_X2,
+            "Clusters_X3": clusters_X3
+        },
+
+        "alpha": alpha_fusion,
+
+        "beta": beta_fusion
+    }
+
+# --------------------------------------------------
+# 5. Run all 500 simulated datasets, or load saved results
+# --------------------------------------------------
+
+# CSV files are saved in the working directory, which Quarto sets
+# to the folder that contains final_exam.qmd
+summary_path = "fusion_simulation_results.csv"
+alpha_path   = "fusion_coefficient_results.csv"
+beta_path    = "fusion_level_effect_results.csv"
+
+if (os.path.exists(summary_path)
+        and os.path.exists(alpha_path)
+        and os.path.exists(beta_path)):
+
+    # --------------------------------------------------
+    # 6A. Load previously saved results
+    # --------------------------------------------------
+
+    fusion_simulation_results   = pd.read_csv(summary_path)
+    fusion_coefficient_results  = pd.read_csv(alpha_path)
+    fusion_level_effect_results = pd.read_csv(beta_path)
+
+    print("Loaded saved results from CSV files")
+
+else:
+
+    fusion_output = []
+
+    for sim in range(n_simulations):
+
+        print(f"Running simulation {sim + 1}/{n_simulations}")
+
+        seed = simulation_seeds[sim].generate_state(1)[0]
+
+        result = one_fusion_sim(sim, seed)
+
+        fusion_output.append(result)
+
+    print("All 500 simulations completed successfully!")
+
+    # --------------------------------------------------
+    # 6B. Organize simulation results into dataframes
+    # --------------------------------------------------
+
+    # Summary results
+    fusion_simulation_results = pd.DataFrame([
+        result["summary"]
+        for result in fusion_output
+    ])
+
+    # Estimated deviation coefficients (30 columns)
+    fusion_coefficient_results = pd.DataFrame(
+        [result["alpha"] for result in fusion_output],
+        columns=Z.columns
+    )
+
+    # Estimated level effects (33 columns)
+    level_columns = (
+        [f"X1_Level_{i}" for i in range(1, 4)]
+        + [f"X2_Level_{i}" for i in range(1, 11)]
+        + [f"X3_Level_{i}" for i in range(1, 21)]
+    )
+
+    fusion_level_effect_results = pd.DataFrame(
+        [result["beta"] for result in fusion_output],
+        columns=level_columns
+    )
+
+    # --------------------------------------------------
+    # 6C. Save results to CSV files
+    # --------------------------------------------------
+
+    fusion_simulation_results.to_csv(summary_path, index=False)
+    fusion_coefficient_results.to_csv(alpha_path, index=False)
+    fusion_level_effect_results.to_csv(beta_path, index=False)
+
+    print("Saved results to CSV files")
+```

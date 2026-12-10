@@ -1,4 +1,4 @@
-# The Importance & Effects of Categorical Predictors in a Regression Model
+# Final Exam - Determining Effects of Categorical Predictors in a Regression Model
 
 ## Research Question:
 
@@ -12,8 +12,8 @@ The aim of this study is to examine two key questions:
 To answer these questions, we will be conducting a simulation study that compares three different regularization methods:
 
 1. Ordinary Lasso regression
-2. one fusion-encouraging method from Tutz & Gertheiss (2016)
-3. a third method of our own design, or another one from Tutz & Gertheiss (2016)
+2. Nominal Category Fusion from Tutz & Gertheiss (2016)
+3. Group Lasso regression
 
 ### Simulation Study Steps:
 
@@ -35,39 +35,16 @@ To answer these questions, we will be conducting a simulation study that compare
 7. Create visualizations to visually compare the performance of each method. 
 
 ### Regularization: 
-Regularization adds a oenalty term or constraint to the objective function for model estimation in order to stabilize estimation, reduce model size, protect against overfitting, or to incorporate additional information that exists independent of the data. Different regularization methods include:
+Regularization adds a oenalty term or constraint to the objective function for model estimation in order to stabilize estimation, reduce model size, protect against overfitting, or to incorporate additional information that exists independent of the data. 
 
-| Method | Penalty or constraint | Exact zeros? | Point of action | Tuning parameter(s) | Role for categorical predictors |
-|---|---|---|---|---|---|
-| Lasso | $\lambda\lVert\beta\rVert_1$ | Yes | Individual $\beta_j$ (L1) | $\lambda$ | Selects individual dummy columns. Sets $\beta_j$ coefficients to be exactly zero but cannot merge them directly, and arbitrarily keeps some levels and not others of a given categorical variable. |
-| Ridge | $\lambda\lVert\beta\rVert_2^2$ | No | Individual $\beta_j$ (L2) | $\lambda$ | Shrinks $\beta_j$ coefficients of a given categorical variable towards zero (with no parameterization) but never fuses. |
-| Elastic net | $\lambda\left[\alpha\lVert\beta\rVert_1 + (1-\alpha)\lVert\beta\rVert_2^2\right]$ | Yes | Blend of L1 and L2 | $\lambda$, $\alpha$ | Kepps or drops correlated columns (correlated levels of a given categorical variable) together (grouping effect). Therefore, will keep or drop a given categorical variable but never fuses. |
-| Bayesian lasso | Laplace (double-exponential) prior on $\beta_j$. The posterior mode matches the lasso estimate. | Not in the posterior mean (zeros require a threshold or interval rule) | Individual $\beta_j$ through the prior | Prior scale $\lambda$ | Same structure as lasso, plus posterior uncertainty for each level. |
-| Principal Component Regression (PCR) | Constraint $\dot{R}_{k+}^{\top}\beta = 0$ (keep $k$ components) | In PC space yes, in $\beta$ space no | Linear combinations of $\beta$ | $k$ (number of components) | Components mix levels and categorical variables together, so it neither selects predictors nor fuses levels in an interpretable way. |
-| Group lasso | $\lambda\sum_g w_g\lVert\beta_g\rVert_2$, with one group $g$ per categorical variable | Yes, for whole groups | Blocks of coefficients | $\lambda$ (and group weights $w_g$) | Variable selection. A given categorical variable is in or out, but levels inside a selected categorical variable are not fused. |
-| Fusion | $\lambda\sum_{j<k} w_{jk}\lvert\beta_j-\beta_k\rvert$, over all pairs or adjacent levels | Yes, in the differences (not in $\beta$ itself) | Differences between level effects | $\lambda$ (and weights $w_{jk}$) | Category fusion. Equal level effects become exactly equal, and a categorical variable drops out only if all its levels are fused together. |
+Additional information about different regularization methods can be referenced in the [Regularization and Paramerization Methods Chapter](final_exam_appendix.qmd).
 
 ### Parameterization:
 A categorical predictor with $K$ levels must be converted into columns of the design matrix before it can enter a regression model. The parameterization is the choice of how to do this, and it determines what each coefficient means.
 
-For this study, the parameterization determines the spartsity of the model (how many coefficients are shrunk to or near zero, dropping the corresponding predictor from the model). It determines whether a penalty can select a predictor (variable selection) or merge levels (category fusion).
+For this study, the parameterization determines the spartsity of the model (how many coefficients are shrunk to or near zero, dropping the corresponding predictor from the model). It determines whether a penalty can select a predictor (variable selection) or merge levels (category fusion). For each method, we must consider the parameterization of the categorical predictorrs
 
-For each method, we must consider the parameterization of the categorical predictors:
-
-| Parameterization | Columns per factor | Intercept is... | Coefficient $\beta_k$ is... | $\beta_k = 0$ means... | Notes |
-|---|---|---|---|---|---|
-| Reference cell | $K-1$ | mean of the reference level, $\mu_{\text{ref}}$ | level $k$ minus the reference, $\mu_k - \mu_{\text{ref}}$ | level $k$ equals the reference | Penalties shrink levels toward the reference, so results depend on which level is chosen as the reference. |
-| Cell means | $K$ | none (dropped) | the mean of level $k$, $\mu_k$ | level $k$ has mean zero | With an intercept or several factors the columns are collinear and not identifiable. A regularization method is used where its penalty term  picks one solution. |
-| Unweighted average (deviation parameterization) | $K-1$ | unweighted average of the level means, $\frac{1}{K}\sum_k \mu_k$ | level $k$ minus that average | level $k$ equals the average of the level means | Constraint: $\sum_k \beta_k = 0$. The omitted level's effect is $-\sum_{k<K}\beta_k$, so it is not penalized directly. |
-| Weighted average (deviation from the population mean) | $K-1$ | overall mean of the data (levels weighted by sample size $n_k$) | level $k$ minus the overall mean | level $k$ equals the overall mean | Constraint: $\sum_k n_k \beta_k = 0$. The coding depends on the observed level counts $n_k$, so it changes from dataset to dataset. |
-
-### Visualizations:
-Visuals to comapre performance of each method can include:
-
-1. Partial effect plots
-2. Partial dependent plots
-3. Individual conditional expectation plots
-4. Acumulated local effect plots
+Additional information about different parameterization methods can be referenced in the [Regularization and Paramerization Methods Chapter](final_exam_appendix.qmd).
 
 ::: {.callout-note title="Vocabulary Note"}
 * **Regression coefficient or ($\beta$) coefficient:** a number saying how much a predictor's level shifts/affects the outcome.
@@ -95,6 +72,8 @@ Y = 0.5\,I_{(X_2 \in \{1\})} + 1\,I_{(X_2 \in \{2,3\})} + 1.75\,I_{(X_2 \in \{4,
 $$ {#eq-dgm}
 
 ```{python}
+#| code-fold: true
+
 # Imports
 import numpy as np
 import pandas as pd
@@ -172,7 +151,7 @@ $\epsilon \sim N(0,1)$ represents the noise in the data where each row of a give
 The **lasso** (Least Absolute Shrinkage and Selection Operator) uses the $L_1$ penalty (norm). The **objective function** is given by:
 
 $$
-\hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j|
+\hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - \beta_0\mathbf{1} -  X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j|
 $$ {#eq-lasso}
 
 ::: {.callout-note title="The Penalty Term"}
@@ -187,20 +166,24 @@ $\lambda$ is the penatly tuning parameter which controls how heavily the penalty
 The regularization method which will be used is the Ordinary Lasso. The ordinary lasso will serve as a benchmark and will be compared with regularization method 2 and regularization method 3. Lasso is an appropriate choice for the benchmark because the truth is sparse in $X_1$ and $X_3$, meaning $X_1$ and $X_3$ had no effect on the model since these predictors were dropped out of the model. Therefore, Lasso is a natural choice when considering variable selection. Lasso penalizes $\beta$ coefficients, where certain coefficients are shrunk exactly to zero.
 
 ::: {.callout-note title="Limitations of Ordinary Lasso"}
-**No Category Fusion Behavior**
+**No Category Fusion Behavior:**
 
 Lasso does not penalize the differences between levels for a given categorical variable. Recall, in the truth we know levels 2 and 3 have the same true average of 1.0 and therefore, are equal. For example the difference between levels $\beta_2 - \beta_3 = 0$. This can be described using categiory fusion. Therefore, since Lasso does not exhibit this prooperty, it acts as a baseline to see the effects of a fusion method. 
 
-**No Grouping Effect**
+**No Variable Selection Behavior - Grouping Effect:**
 
 Lasso arbitarily sets coefficients of a given categorical variable to be exactly zero but not all the coefficients of that variable. Therefore, only part of a categorical variable may be kept or removed from the model rather than the entire variables being kept or removed from the model. Other methods such as Group Lasso which exhibits a grouping effect may be a better choice. 
+
+**Shrinkage of Kept Variables:**
+
+When using a parameterization method, all any coefficients of a given categorical variable which was kept, are shrunk toward zero. So the true effects of $X_2$ are biased toward the unweighted average when using the unweighted average deviation parameterization, or the weighted average when using weighted average deviation parameterization, or towards some arbitrary reference level mean when using reference cell.
 :::
 
 ### Step 1: Parameterize the Ordinary Lasso
 
-An appropriate parameterization choice for the model using the ordinary lasso is the **Unweighted Average (Deviation Parameterization)**. 
+An appropriate parameterization choice for the model using the ordinary lasso is the **Unweighted Average Deviation Parameterization**. 
 
-#### Why Deviation Parameterization?
+#### Why Unweighted Average Deviation Parameterization?
 
 Other parameterization methods such as Reference Cell causes the penalty in Lasso regression to shrink levels towards a level we pick. Without knowing the truth, chossing the level to shrink towards is an arbitrary decision. However, using Deviation Parameterization allows the lasso penalty to shrink levels towards the unweighted average of the level means (global mean). 
 
@@ -254,13 +237,16 @@ $$
 Summing the $K$ level means gives $K\alpha_0$, so
 $$
 \begin{aligned}
-\sum_{v=1}^{K}E[y \mid x = j] &= K\alpha_0\\
-\alpha_0 &= \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v] \\
+\sum_{v=1}^{K}E[y \mid x = j] &= K\alpha_0, \qquad \alpha_0 = \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v]
+\end{aligned}
+$$
+$$
+\begin{aligned}
 \alpha_j &= E[y \mid x = j] - \frac{1}{K}\sum_{v=1}^{K} E[y \mid x = v].
 \end{aligned}
 $$ {#eq-average-of-level-means}
 
-The intercept is the simple average of the level means, each $\alpha_j$ is level $j$'s mean minus the average of all level means (global mean). So, $\sum_{k=1}^{K}\alpha_k = 0$. $\sum_{v=1}^{K}$ in the formula for $\alpha_0$ uses $v$ as a dummy index that runs over all $K$ levels, including the omitted one, to compute the average.
+The intercept is the unweighted average of the level means, each $\alpha_j$ is level $j$'s mean minus the average of all level means (global mean). So, $\sum_{k=1}^{K}\alpha_k = 0$. $\sum_{v=1}^{K}$ in the formula for $\alpha_0$ uses $v$ as a dummy index that runs over all $K$ levels, including the omitted one, to compute the average.
 
 **Model for Simulation 1:**
 
@@ -399,7 +385,7 @@ $$
 
 $$
 \begin{aligned}
-& \hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j| \\
+& \hat{\beta}_{\text{lasso}} = \arg\min_{\beta} \; \lVert Y - \beta_0\mathbf{1} -  X\beta \rVert_2^2 + \lambda \lVert \beta \rVert_1, \quad\lVert \beta \rVert_1 = \sum_j |\beta_j| \\
 
 & \left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{lasso}}
 = \arg\min_{\alpha_0,\, \alpha} \; \lVert Y - \alpha_0 \mathbf{1} - Z\alpha \rVert_2^2 + \lambda \lVert \alpha \rVert_1 ,
@@ -411,17 +397,18 @@ $$
 
 Under the unweighted average deviation parameterization, each coefficient represents the difference between the mean for a particular level of a categorical variable and the unweighted average of the level means for that categorical variable.
 
-Mathematically, the deviation coefficient for level (j) of predictor (g) is defined as:
+Mathematically, the deviation coefficient for level $(j)$ of each categorical predictor $(g)$ with a total number of $K_g$ levels is defined as $\alpha_j^{(g)}$:
+
+$$\alpha_j^{(g)} = E[y \mid x = j]^{(g)}  - \frac{1}{K_g}\sum_{v=1}^{K_g} E[y \mid x = v]^{(g)}$$
 
 $$\alpha_j^{(g)} = \mu_j^{(g)} - \bar{\mu}^{(g)}$$
 
 where:
 
-* $\mu_j^{(g)}$ represents the mean response associated with level (j) of predictor (g).
-* $\bar{\mu}^{(g)}$ represents the unweighted average of all level means for predictor (g), defined as
-* $\bar{\mu}^{(g)} = \frac{1}{K_g}\sum_{j=1}^{K_g}\mu_j^{(g)}$
-
-where $K_g$ is the total number of levels for predictor $g$.
+* $\mu_j^{(g)}$ represents the average associated with level (j) of categorical predictor (g), it is defined as 
+$$\mu_j^{(g)} = E[y \mid x = j]^{(g)}$$
+* $\bar{\mu}^{(g)}$ represents the unweighted average of all level means for categorical predictor (g), defined as
+$$\bar{\mu}^{(g)} = \frac{1}{K_g}\sum_{v=1}^{K_g}\mu_v^{(g)} = \frac{1}{K_g}\sum_{v=1}^{K_g} E[y \mid x = v]^{(g)}$$
 
 Consequently, a deviation coefficient equal to zero indicates that the corresponding categorical level has a mean response equal to the unweighted average of the level means for that predictor:
 
@@ -473,7 +460,6 @@ Thus, the true model has:
 #### Code for Data Generation
 
 ```{python}
-#|code-fold: True
 
 import numpy as np
 import pandas as pd
@@ -574,6 +560,8 @@ $$\text{MSE} = \frac{1}{m}\sum_{i=1}^{m}\left(y_i - \hat y_i\right)^2$$
 4. Pick the $\lambda$ with the lowest average CV-MSE ($\lambda_{min}$), or the largest $\lambda$ within one standard error of the minimum ($\lambda_{1se}$).
 
 ```{python}
+#| code-fold: true
+
 from sklearn.linear_model import LassoCV
 from sklearn.model_selection import KFold
 
@@ -642,182 +630,6 @@ print("lambda.1se:", alphas[i_1se], "nonzero:", nnz[i_1se])
 ```{python}
 #| code-fold: true
 
-# Lasso Coefficient Path Plot
-
-import matplotlib.pyplot as plt
-import numpy as np
-from sklearn.linear_model import lasso_path
-
-# Retrieve the lambda values selected during cross-validation
-alphas = lasso_cv.alphas_
-
-# Center Z and Y to account for the unpenalized intercept
-Zc = Z.values - Z.values.mean(axis=0)
-Yc = np.asarray(Y) - np.mean(Y)
-
-# Calculate the coefficient paths across all lambda values
-_, coefs, _ = lasso_path(
-    Zc,
-    Yc,
-    alphas=alphas,
-    max_iter=100_000
-)
-
-# Calculate the number of nonzero coefficients at each lambda
-nnz = (np.abs(coefs) > 1e-8).sum(axis=0)
-
-# Transform lambda for the horizontal axis
-x = -np.log(alphas)
-
-# Create coefficient path plot
-fig, ax = plt.subplots(figsize=(9, 6))
-
-# Plot all 30 coefficient paths
-for j in range(coefs.shape[0]):
-    ax.plot(x, coefs[j, :], linewidth=1.2)
-
-# Mark the lambda selected by cross-validation
-lambda_min = lasso_cv.alpha_
-
-ax.axvline(
-    -np.log(lambda_min),
-    color="black",
-    linestyle="--",
-    linewidth=1.5,
-    label=r"$\lambda_{\min}$"
-)
-
-# Label axes and title
-ax.set_xlabel(r"$-\log(\lambda)$", fontsize=12)
-ax.set_ylabel("Estimated Coefficients", fontsize=12)
-ax.set_title("Lasso Coefficient Paths", fontsize=14)
-
-# Add horizontal reference line at zero
-ax.axhline(0, color="gray", linewidth=0.7, alpha=0.5)
-
-# Add legend
-ax.legend()
-
-# Add top axis showing the number of nonzero coefficients
-ax_top = ax.twiny()
-ax_top.set_xlim(ax.get_xlim())
-
-ticks = np.linspace(0, len(x) - 1, 10).astype(int)
-
-ax_top.set_xticks(x[ticks])
-ax_top.set_xticklabels(nnz[ticks])
-ax_top.set_xlabel("Number of Nonzero Coefficients")
-
-plt.tight_layout()
-plt.show()
-```
-
-```{python}
-#| code-fold: true
-
-# Lasso Coefficient Path Plot by Predictor
-
-import matplotlib.pyplot as plt
-import numpy as np
-from sklearn.linear_model import lasso_path
-from matplotlib.lines import Line2D
-
-# Retrieve lambda values from cross-validation
-alphas = lasso_cv.alphas_
-
-# Center Z and Y to account for the unpenalized intercept
-Zc = Z.values - Z.values.mean(axis=0)
-Yc = np.asarray(Y) - np.mean(Y)
-
-# Calculate coefficient paths
-_, coefs, _ = lasso_path(
-    Zc,
-    Yc,
-    alphas=alphas,
-    max_iter=100_000
-)
-
-# Calculate number of nonzero coefficients
-nnz = (np.abs(coefs) > 1e-8).sum(axis=0)
-
-# Transform lambda
-x = -np.log(alphas)
-
-# Define coefficient groups
-groups = {
-    r"$X_1$ (2 coefficients)": (0, 2, "blue"),
-    r"$X_2$ (9 coefficients)": (2, 11, "red"),
-    r"$X_3$ (19 coefficients)": (11, 30, "green")
-}
-
-# Create plot
-fig, ax = plt.subplots(figsize=(10, 6))
-
-# Plot coefficient paths by predictor
-for label, (start, end, color) in groups.items():
-
-    for j in range(start, end):
-        ax.plot(
-            x,
-            coefs[j, :],
-            color=color,
-            linewidth=1.3,
-            alpha=0.8
-        )
-
-# Mark optimal lambda
-lambda_min = lasso_cv.alpha_
-
-ax.axvline(
-    -np.log(lambda_min),
-    color="black",
-    linestyle="--",
-    linewidth=1.5
-)
-
-# Add horizontal reference line
-ax.axhline(0, color="gray", linewidth=0.7, alpha=0.5)
-
-# Axis labels and title
-ax.set_xlabel(r"$-\log(\lambda)$", fontsize=12)
-ax.set_ylabel("Estimated Deviation Coefficients", fontsize=12)
-ax.set_title("Lasso Coefficient Paths by Predictor", fontsize=14)
-
-# Create custom legend
-legend_handles = [
-    Line2D([0], [0], color=color, lw=2, label=label)
-    for label, (start, end, color) in groups.items()
-]
-
-legend_handles.append(
-    Line2D(
-        [0], [0],
-        color="black",
-        linestyle="--",
-        lw=1.5,
-        label=r"$\lambda_{\min}$"
-    )
-)
-
-ax.legend(handles=legend_handles, title="Predictors")
-
-# Add top axis showing number of nonzero coefficients
-ax_top = ax.twiny()
-ax_top.set_xlim(ax.get_xlim())
-
-ticks = np.linspace(0, len(x) - 1, 10).astype(int)
-
-ax_top.set_xticks(x[ticks])
-ax_top.set_xticklabels(nnz[ticks])
-ax_top.set_xlabel("Number of Nonzero Coefficients")
-
-plt.tight_layout()
-plt.show()
-```
-
-```{python}
-#| code-fold: true
-
 # Lasso Coefficient Path Plot with Individual Level Labels
 
 import matplotlib.pyplot as plt
@@ -849,9 +661,9 @@ x = -np.log(alphas)
 
 # Define coefficient groups
 groups = {
-    r"$X_1$": (0, 2, "blue"),
-    r"$X_2$": (2, 11, "red"),
-    r"$X_3$": (11, 30, "green")
+    r"$X_1$ (2 coefficients)": (0, 2, "blue"),
+    r"$X_2$ (9 coefficients)": (2, 11, "red"),
+    r"$X_3$ (19 coefficients)": (11, 30, "green")
 }
 
 # Create plot
@@ -957,6 +769,8 @@ plt.show()
 ```
 
 ### Step 3: Fit Ordinary Lasso for a 500 Simulated Datasets
+
+The ordinary lasso model is tuned and fit on each of the 500 simulated datasets, by repeating the previous steps in a for loop to generate 500 simulated datasets.
 
 ```{python}
 #| code-fold: true
@@ -1109,6 +923,24 @@ simulation_results.head()
 ```
 
 ```{python}
+#| code-fold: true
+
+# Percentage of simulations in which each categorical variable is dropped or kept
+rows = []
+for var, K in {"X1": 3, "X2": 10, "X3": 20}.items():
+    cols = [f"{var}_dev_{i}" for i in range(1, K)]
+    nonzero = coefficient_results[cols].abs() > 1e-8
+    rows.append({
+        "Variable": var,
+        "Dropped, all coefficients zero (%)": 100 * (nonzero.sum(axis=1) == 0).mean(),
+        "Kept, at least one non-zero (%)": 100 * (nonzero.sum(axis=1) > 0).mean(),
+        "Average non-zero coefficients": nonzero.sum(axis=1).mean(),
+    })
+
+pd.DataFrame(rows).round(1)
+```
+
+```{python}
 print("Number of simulations:", len(simulation_results))
 print("Simulation results shape:", simulation_results.shape)
 print("Coefficient results shape:", coefficient_results.shape)
@@ -1116,39 +948,153 @@ print("Coefficient results shape:", coefficient_results.shape)
 
 ### Step 4: Evaluate the Ordinary Lasso Performance on 500 Simulated Datasets
 
-For a simulated dataset fitted on the model which has exactly 9 nonzero coefficients (like in the true model), it does not necessarily mean Lasso selected the correct coefficients. It might have retained some irrelevant coefficients from $X_1$ or $X_3$ while incorrectly eliminating some true $X_2$ coefficients. Therefore, using the unweighted average deviation paramterization with ordinary lasso regularization does not guarantee variable selection. 
+```{python}
+#| code-fold: true
 
-Lasso is also unable to know which levels whould be fused together within each categorical variable together like how levels 2 and 3 for the categorical variable $X_2$ are fused togeher while levels 4, 5, and 6 for the categorical variable $X_2$ are fused togeher, etc. for the true model. 
+variables = {"X1": 3, "X2": 10, "X3": 20}
+true_variable_kept = {"X1": False, "X2": True, "X3": False}
 
-## Method 2 - Category Fusion from Tutz & Gertheiss (2016)
+# A variable is kept if at least one of its deviation coefficients is non-zero
+lasso_tol = 1e-8
 
-The ordinary lasso penalizes each coefficient on its own, so it can only set a coefficient to zero. It cannot set two non-zero level effects equal to each other. The fusion penalty places an $L_1$ penalty on the **differences between pairs of level effects**. Just as the lasso produces exact zeros in $\beta_j$, the fusion penalty produces exact zeros in $\beta_r - \beta_s$, so levels with the same estimated effect are fused into a cluster.
+lasso_kept = pd.DataFrame({
+    var: (coefficient_results[[f"{var}_dev_{i}" for i in range(1, K)]]
+          .abs() > lasso_tol).any(axis=1)
+    for var, K in variables.items()
+})
 
-For categorical predictor $g$ with $K_g$ levels, let $\beta^{(g)}_r$ be the effect of level $r$ on the response, $r = 1,\dots,K_g$. In the notation of Tutz & Gertheiss (2016), predictor $j$ has levels $0,\dots,k_j$ with $\beta_{j0}=0$ for the reference level, so $K_g = k_j+1$. 
+# Percentage of simulations in which each variable was kept or dropped
+lasso_variable_selection = pd.DataFrame({
+    "Variable": list(variables),
+    "True model": [
+        "Kept" if true_variable_kept[v] else "Dropped" for v in variables
+    ],
+    "Kept (%)": [
+        100 * lasso_kept[v].mean() for v in variables
+    ],
+    "Dropped (%)": [
+        100 * (1 - lasso_kept[v].mean()) for v in variables
+    ],
+    "Correct decision (%)": [
+        100 * (lasso_kept[v] == true_variable_kept[v]).mean()
+        for v in variables
+    ],
+}).round(1)
 
-$k_j$ is the number of non-reference levels of a categorical variable. Per predictor with $K_g = k_j+1$ levels there are $K_g(K_g-1)/2$ pairs. For our data generation model, that's 3, 45, and 190 pairs for $X_1,X_2,X_3$ respectively.
+lasso_variable_selection
+```
 
-::: {.callout-note title="Behvaior of Category Fusion"}
-**Category Fusion Behavior:**
+```{python}
+#| code-fold: true
 
-The penalty term is an $L_1$ norm on pairwise differences, $|\beta_{jr}-\beta_{js}|$. Like the lasso, which gives exact zeros in the coefficient $\beta$, category fusion gives exact zeros in the differences. So estimated effects become exactly equal and levels form clusters, becoming fused together. This can be interpreted as levels with similar effects are pulled together into clusters. However, as shown previously, Lasso does not have the ability to fuse specific levels within a categorical variable together.
+# Percentage of simulations in which the whole true model was recovered:
+# X2 kept, X1 and X3 dropped
+lasso_correct_model = (
+    lasso_kept["X2"]
+    & ~lasso_kept["X1"]
+    & ~lasso_kept["X3"]
+)
 
-**Variable Selection Behavior:**
+print(f"Exactly the true set of variables selected: {100 * lasso_correct_model.mean():.1f}% of simulations")
+```
 
-The sum runs over all $K_g = k_j+1$ categories, including the reference with $\beta_{j0}=0$. If all levels fuse into one cluster, every coefficient equals the reference's zero, so the associated categorical variable drops out. If a categorical variable's levels fuse into two or more distinct clusters, it is kept in the model. Therefore, category fusion allows for specific categorical variables to be kept in the model or removed in the model.
-:::
+```{python}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.5
 
-The **objective function** is given by:
+import numpy as np
+import matplotlib.pyplot as plt
+
+# --------------------------------------------------
+# Truth
+# --------------------------------------------------
+true_X2_means = np.array([0.5, 1, 1, 1.75, 1.75, 1.75, 2.75, 2.75, 2.75, 2.75])
+
+true_beta = {
+    "X1": np.zeros(3),
+    "X2": true_X2_means - true_X2_means.mean(),
+    "X3": np.zeros(20),
+}
+
+variables = {"X1": 3, "X2": 10, "X3": 20}
+
+# --------------------------------------------------
+# Convert lasso deviation coefficients (alpha) to level effects (beta)
+# beta_r = alpha_r for r = 1..K-1, and beta_K = -sum(alpha)
+# --------------------------------------------------
+def lasso_level_effects(var, K):
+    cols = [f"{var}_dev_{i}" for i in range(1, K)]
+    alpha = coefficient_results[cols].to_numpy()          # (500, K-1)
+    beta_last = -alpha.sum(axis=1, keepdims=True)         # omitted level
+    return np.hstack([alpha, beta_last])                  # (500, K)
+
+# --------------------------------------------------
+# Median and 2.5-97.5 percentile range of beta-hat across the 500 fits
+# --------------------------------------------------
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharey=True)
+
+for ax, (var, K) in zip(axes, variables.items()):
+    est = lasso_level_effects(var, K)
+    lo, med, hi = np.percentile(est, [2.5, 50, 97.5], axis=0)
+    levels = np.arange(1, K + 1)
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax.errorbar(levels, med, yerr=[med - lo, hi - med], fmt="o",
+                capsize=3, color="tab:green", label="Median and 2.5-97.5% range")
+    ax.scatter(levels, true_beta[var], marker="x", color="red", s=70,
+               linewidths=2, zorder=4, label="True effect")
+
+    ax.set_xticks(levels)
+    ax.set_xlabel("Level")
+    ax.set_title(f"{var}: ordinary lasso across 500 simulations")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+axes[0].set_ylabel("Level effect (deviation from unweighted average)")
+axes[0].legend(loc="best")
+plt.tight_layout()
+plt.show()
+``` 
+
+We evaluate the performance of the parameterized ordinary lasso across 500 simulated datasets. We want to evaluate whether levels within a categorical variable were fused together and whether categorical variables were dropped or kept in the model. The plots above show, for each level, the median estimated deviation coefficient (deviation from the unweighted average of the level means) and the 2.5-97.5 percentile range of that estimate across the simulations. The range describes how much an estimate varies from one dataset to the next; it does not show whether levels were fused within a dataset.
+
+Evaluating the performance against the true model (@eq-dgm) shows:
+
+* **Category Fusion Behavior:**
+
+    The lasso penalizes each coefficient on its own and has no penalty on the differences between levels. Two levels can therefore only share an estimate when both are shrunk to exactly zero (the unweighted average of the level means).
+
+    1. **For $X_1$:** All three levels have a median effect of 0, matching the true model. The ranges (roughly $\pm 0.17$) show that in some datasets some levels were not shrunk to zero.
+    2. **For $X_2$:** The medians of levels 4, 5 and 6 sit at exactly 0, so these levels are set to the unweighted average. This is close to their true effect (-0.125), but it is shrinkage to zero rather than fusion of levels 4, 5 and 6 with each other. Levels 1, 2-3 and 7-10 have non-zero medians that follow the true pattern, but the lasso has no mechanism to tie these levels together. Levels with equal true effects (levels 2 and 3, and levels 7 to 10) have similar medians because they are exchangeable, not because they were fused. The ranges are wide (roughly 0.8-1.0 for several levels) and neighbouring groups overlap, so individual fits can differ a lot.
+    3. **For $X_3$:** All twenty levels have a median effect of 0, matching the true model. The ranges (roughly $\pm 0.3$) show that some non-zero levels appear for some datasets.
+
+* **Variable Selection Behavior:**
+
+    The lasso sets coefficients to zero individually, so it is not guarenteed that all coefficients for a categorical variable will be set to zero together as some coefficietns for a given variable may be set to zero while others are still kept. The categorical variable is only dropped in a dataset when all of its coefficients are zero at the same time. A median of 0 for each level does not guarantee this.
+
+    1. **For $X_1$:** All of the coefficients were zero together (so $X_1$ was dropped) in 8.8% of simulations.
+    2. **For $X_2$:** At least one coefficient was non-zero (so $X_2$ was kept) in 100% of simulations, matching the true model.
+    3. **For $X_3$:** All 19 coefficients were zero together (so $X_3$ was dropped) in 1.6% of simulations. With 19 coefficients, there are many chances for at least one to stay non-zero.
+
+* **Limitations:**
+
+    1. **Partial selection:** A categorical variable can be partly kept, with only some levels non-zero, instead of being kept or dropped as a whole. Selecting some of the 9 non-zero $X_2$ coefficients, or retaining irrelevant $X_1$ or $X_3$ coefficients, does not mean the correct structure was found.
+    2. **No fusion:** The lasso cannot learn which levels belong together, such as levels 2 and 3, or levels 4, 5 and 6, of $X_2$.
+
+## Method 2 - Nominal Category Fusion from Tutz & Gertheiss (2016)
+
+The **Nominal Category Fusion** from Tutz & Gertheiss (2016) applies a penalty term $L_1$ norm on pairwise differences, $|\beta_{r}-\beta_{s}|$. The **objective function** is given by:
 
 $$
 \left(\hat{\beta}_0, \hat{\beta}\right)_{\text{fusion}}
-= \arg\min_{\beta_0,\,\beta}\; \frac{1}{2n}\lVert Y - \beta_0\mathbf{1} - X\beta\rVert_2^2
+= \arg\min_{\beta_0,\,\beta}\; \lVert Y - \beta_0\mathbf{1} - X\beta\rVert_2^2
 + \lambda \sum_{g=1}^{3}\sum_{r<s} w^{(g)}_{rs}\,\bigl|\beta^{(g)}_r - \beta^{(g)}_s\bigr|
 $$ {#eq-fusion}
 
-* Note: all levels are assumed to be nominal rather than ordinal since we are assuming we do not know the truth about the true model.
-* $X$ is the design matrix for the chosen parameterization, and the intercept $\beta_0$ is not penalized.
-* The squared-error term is scaled by $\frac{1}{2n}$ to match scikit-learn's convention for the lasso, so the $\lambda$ values of the two methods are on the same scale. In the unscaled form of @eq-lasso, the equivalent value is $2n\lambda$.
+* $X$ is the block of design matrix columns for categorical variable $g$, and $\beta$ is the block of coefficients for those columns.
+* The intercept $\beta_0$ is not penalized.
+* For categorical predictor $g$ with $K_g = k_j+1$ levels, where $k_j$ is the number of non-reference levels of a categorical variable. Let $\beta^{(g)}_r$ be the coefficient (effect of level $r$) on the response, $r = 1,\dots,K_g$. 
+* Per predictor with $K_g = k_j+1$ levels there are $\binom{K_g}{2} = \frac{K_g(K_g-1)}{2}$ pairs. For our data generation model, that's 3, 45, and 190 pairs for $X_1,X_2,X_3$ respectively. The levels are assumed to be nominal rather than ordinal. 
 
 ::: {.callout-note title="The Penalty Term"}
 The fusion penalty term $\lambda$ acts on $\sum_g\sum_{r<s} w^{(g)}_{rs}\,|\beta^{(g)}_r - \beta^{(g)}_s|$ acts on the differences between coefficients which are pairs of level effects. So $\lambda$ controls how many levels are merged into clusters, not just how many coefficients are zero.
@@ -1160,21 +1106,33 @@ The fusion penalty term $\lambda$ acts on $\sum_g\sum_{r<s} w^{(g)}_{rs}\,|\beta
 * **Very large $\lambda$ ($\lambda\to\infty$):** All levels of every variable fuse into one cluster.
 :::
 
-**The weight is defined by:**
+::: {.callout-note title="Behvaior of Category Fusion"}
+**Category Fusion Behavior:**
 
+The penalty term is an $L_1$ norm on pairwise differences, $|\beta_{r}-\beta_{s}|$ which are the **differences between pairs of level effects**. Like the lasso, which gives exact zeros in the coefficient $\beta_j$, category fusion gives exact zeros in the differences. So estimated effects become exactly equal and levels form clusters, becoming fused together. This can be interpreted as levels with similar effects are pulled together into clusters. However, as shown previously, Lasso does not have the ability to fuse specific levels within a categorical variable together.
+
+**Variable Selection Behavior:**
+
+The sum runs over all $K_g = k_j+1$ levels of a categorical variable, including the reference with $\beta_0=0$. If all levels fuse into one cluster, every coefficient equals the reference's zero, so the associated categorical variable drops out. If a categorical variable's levels fuse into two or more distinct clusters, it is kept in the model. Therefore, category fusion allows for specific categorical variables to be kept in the model or removed in the model.
+:::
+
+::: {.callout-note title="The Weight Term"}
+**The weight is defined by:**
 $$
 w^{(g)}_{rs} = \frac{1}{K_g}\sqrt{\frac{n^{(g)}_r + n^{(g)}_s}{n}},
 $$
 
 where $n^{(g)}_r$ is the number of observations in level $r$ of categorical variable $g$. The factor $1/K_g$ prevents categorical predictors with many levels, which have many more pairs, from being penalized disproportionately. The weights are computed once from the training data and held fixed during cross-validation.
+::: 
 
+::: {.callout-note title="The Pair-Difference Penalty Term"}
 **The Pair-Difference penalty term can be represented as a matrix by:**
 
 The sum runs over **all pairs** of levels within each categorical predictor $\sum_{g}\sum_{r<s} w^{(g)}_{rs}\bigl|\beta^{(g)}_r-\beta^{(g)}_s\bigr|$: 
 
 * $\binom{3}{2}=3$ pairs for $X_1$
-* $\binom{10}{2}=45$ for $X_2$
-* $\binom{20}{2}=190$ for $X_3$
+* $\binom{10}{2}=45$ pairs for $X_2$
+* $\binom{20}{2}=190$ pairs for $X_3$
 * So, 238 penalty terms in total
 
 Stack all 238 weighted differences into one matrix. For categorical predictor $g$, let $D_g$ be the $\binom{K_g}{2} \times K_g$ pair-difference matrix. Each row corresponds to one pair of levels $(r,s)$ with $r<s$, and the entry in column $k$ is
@@ -1219,16 +1177,1573 @@ $$
 P = \begin{bmatrix} D_1C_1 & 0 & 0\\ 0 & D_2C_2 & 0\\ 0 & 0 & D_3C_3 \end{bmatrix}_{238\times p},
 $$
 
-with $W = \text{diag}(w_{rs}^{(g)})$. Written this way, the objective is a convex problem: a least-squares term plus the $L_1$ norm of a linear map of the coefficients. This is not a standard lasso, so it cannot be fit with `LassoCV` in pyhton. We solve it with the convex solver `cvxpy` in python instead.
+with $W = \text{diag}(w_{rs}^{(g)})$ and $P$ as the penalty matrix. Written this way, the objective is a convex problem: a least-squares term plus the $L_1$ norm of a linear map of the coefficients. This is not a standard lasso, so it cannot be fit with `LassoCV` in pyhton. We solve it with the convex solver `cvxpy` in python instead.
 
 The code below uses the unweighted average (deviation) design matrix $Z$ from Method 1, with $\gamma=\alpha$ and $C_g = \begin{bmatrix} I_{K_g-1} \\ -\mathbf{1}^\top \end{bmatrix}$. This only affects how the level effects are recovered from the coefficients. Changing the parameterization later means changing $C_g$ and the design matrix, and the penalty stays the same.
+:::
 
 ### Step 1: Parameterize the Category Fusion
 
+The paramaterization method used for Method 2 is the **Unweighted Average Deviation Parameterization**.
+
+#### Why Unweighted Average Deviation Parameterization?
+
+Parameterization choice does not impact category fusion since the the fusion only penalizes the differences between the coefficients (the level effects) $|\beta^{(g)}_r-\beta^{(g)}_s|$. So, these differences are the same under every parameterization, and the intercept is unpenalized, so the fitted level means and the fused clusters do not depend on which parameterization is used. This is unlike the ordinary lasso, where the parameterization determines which level the penalty shrinks toward (see Method 1).
+
+We therefore choose the same parameterization method as in Method 1 for consistency and interpretability when comparing the method performances.
+
+* **Same design matrix as Method 1:** Using the same deviation-coded $Z$ for both methods means the lasso and the fusion penalty differ only in the penalty term, so differences in performance can be attributed to the penalty.
+* **A well-defined intercept:** The intercept $\hat\beta_0$ is the unweighted average of the level means in both methods, so the intercepts and the level means $\hat\beta_0+\hat\beta_r$ are directly comparable. Under reference-cell coding the intercept would be the mean of a reference level that we would have to pick arbitrarily.
+* **No dependence on the level counts:** The unweighted average does not depend on the observed counts $n_k$, which change from dataset to dataset. Since each level is drawn with equal probability $1/K$ in the data generation model, no level is more common than another, so the unweighted average is the natural baseline across all 500 simulated datasets.
+* **Variable selection is easy to read:** With deviation coding, a variable whose levels all fuse has every $\hat\alpha_j=0$, which matches the "all levels equal the average" interpretation from Method 1.
+
+#### Mathematical Derivation of Category Fusion with Unweighted Average Deviation Parameterization
+
+::: {.callout-note title="Expressing the Fusion Penalty in the Deviation Coefficients"}
+
+**Step 1: Level effects in terms of $\alpha$.**
+
+$\mu_r^{(g)}$ represents the average associated with level $r$ for categorical predictor $g$, it is defined as 
+$$\mu_r^{(g)} = E[y \mid x = r]^{(g)}$$
+$\bar{\mu}^{(g)}$ represents the unweighted average of all level means for categorical predictor $g$, defined as
+$$\bar{\mu}^{(g)} = \frac{1}{K_g}\sum_{v=1}^{K_g}\mu_v^{(g)} = \frac{1}{K_g}\sum_{v=1}^{K_g} E[y \mid x = v]^{(g)}$$
+$\mu_{K_g}^{(g)}$ represents the average associated with the ommited level $K_g$ for categorical predictor $g$, it is defined as 
+$$\mu_{K_g}^{(g)} = E[y \mid x = K_g]^{(g)}$$
+
+The deviation model has $K_g-1$ coefficients $\alpha^{(g)}_j$ per categorical predictor (g), and the effect of each level is:
+
+$$
+\beta^{(g)}_r = \begin{cases} \mu_r^{(g)}-\bar\mu^{(g)} = \alpha^{(g)}_r & r = 1,\dots,K_g-1 \\ 
+\mu_{K_g}^{(g)}-\bar\mu^{(g)} = -\sum_{k=1}^{K_g-1}\alpha^{(g)}_k & r = K_g \text{ (omitted level)} \end{cases}
+$$
+
+**Step 2: Pair differences in terms of $\alpha$.**
+
+For a pair of levels $(r,s)$ with $r<s$, the penalized difference is
+
+$$
+\beta^{(g)}_r-\beta^{(g)}_s = \begin{cases} \alpha^{(g)}_r-\alpha^{(g)}_s & s \le K_g-1 \quad(\text{neither level omitted}) \\[4pt] \alpha^{(g)}_r+\sum_{k=1}^{K_g-1}\alpha^{(g)}_k & s = K_g \quad(\text{level } s \text{ is the omitted level}) \end{cases}
+$$
+
+The second case follows from $\beta^{(g)}_{K_g}=-\sum_k\alpha^{(g)}_k$. So fusing a level with the omitted level is a condition on the sum of all the coefficients of that variable.
+
+In terms of the pair-difference matrix $D_g$, the row of $D_gC_g$ for the pair $(r,s)$, in column $k=1,\dots,K_g-1$, is
+
+$$
+\left[D_gC_g\right]_{(r,s),\,k} = \begin{cases} \phantom{-}1 & s \le K_g-1,\; k=r \\ -1 & s \le K_g-1,\; k=s \\ \phantom{-}0 & s \le K_g-1,\; k\neq r,s \\[4pt] \phantom{-}2 & s = K_g,\; k=r \\ \phantom{-}1 & s = K_g,\; k\neq r \end{cases}
+$$
+
+**Example for $X_1$ ($K_1=3$ levels, 3 pairs, 2 coefficients):**
+
+$$
+\begin{array}{r}
+(r,s)=(1,2) \\ (r,s)=(1,3) \\ (r,s)=(2,3)
+\end{array}
+\;
+\underbrace{\begin{bmatrix}
+\phantom{-}1 & -1 \\
+\phantom{-}2 & \phantom{-}1 \\
+\phantom{-}1 & \phantom{-}2
+\end{bmatrix}}_{D_1C_1}
+\begin{bmatrix} \alpha^{(1)}_1 \\ \alpha^{(1)}_2 \end{bmatrix}
+=
+\begin{bmatrix}
+\alpha^{(1)}_1 - \alpha^{(1)}_2 \\
+2\alpha^{(1)}_1 + \alpha^{(1)}_2 \\
+\alpha^{(1)}_1 + 2\alpha^{(1)}_2
+\end{bmatrix}
+$$
+
+For $X_2$ the matrix $D_2C_2$ is $45 \times 9$ and for $X_3$ the matrix $D_3C_3$ is $190 \times 19$, built the same way.
+
+**Step 3: The fusion objective with deviation parameterization.**
+
+Stacking the three variables, with $Z$ and $\alpha$ the same $200\times 30$ design matrix and $30\times 1$ coefficient vector as in Method 1,
+
+$$
+P = \begin{bmatrix} D_1C_1 & 0 & 0\\ 0 & D_2C_2 & 0\\ 0 & 0 & D_3C_3 \end{bmatrix}_{238\times 30},
+\qquad W = \text{diag}\left(w^{(g)}_{rs}\right)_{238\times 238}
+$$
+
+$$
+\left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{fusion}}
+= \arg\min_{\alpha_0,\,\alpha}\; \frac{1}{2n}\lVert Y - \alpha_0\mathbf{1} - Z\alpha\rVert_2^2
++ \lambda\,\lVert W P\,\alpha\rVert_1
+$$ {#eq-fusion-deviation}
+
+Compare this with the deviation lasso in @eq-lasso-deviation: the squared-error term is the same, and the only change is that the penalty $\lambda\lVert\alpha\rVert_1$ is replaced by $\lambda\lVert WP\alpha\rVert_1$, which penalizes differences between level effects instead of the coefficients themselves. The lasso is the special case with $WP=I$.
+
+**Step 4: Meaning of fusion in the deviation coefficients.**
+
+Since $\alpha^{(g)}_j=\mu^{(g)}_j-\bar\mu^{(g)}$,
+
+* **Two levels fused ($r,s\le K_g-1$):** $\alpha^{(g)}_r=\alpha^{(g)}_s \iff \mu^{(g)}_r=\mu^{(g)}_s$. Unlike the lasso, this can hold with both coefficients nonzero.
+* **A level fused with the average of the level means:** $\alpha^{(g)}_r=0$. This is also fusion, with the cluster of levels sitting at the unweighted average.
+* **A level fused with the omitted level:** $\alpha^{(g)}_r=-\sum_{k}\alpha^{(g)}_k$, from the second case in Step 2.
+* **A whole variable dropped:** all $K_g$ levels fuse into one cluster, so every $\beta^{(g)}_r$ is equal. Since $\sum_r\beta^{(g)}_r=0$, each one equals zero, which means $\alpha^{(g)}_j=0$ for every $j$. This is the same condition for dropping a variable as in Method 1, but it only happens when *all* coefficients of the variable are zero together.
+:::
+
+#### Install and import CVXPY and Construct the pair-difference penalty matrix
+`LassoCV` cannot directly optimize the category fusion objective. We will use `cvxpy` to solve the optimization problem for each candidate $\lambda$.
+
+```{python}
+#| code-fold: True
+
+# import packages 
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+
+from sklearn.model_selection import KFold
+from itertools import combinations
+from scipy.linalg import block_diag
+```
+
+To implement the category fusion penalty, we first need to construct the penalty matrix P, which applies pairwise differences to the deviation coefficients for each categorical predictor. We construct the penalty matrix through the following steps:
+
+1. Construct the pair-difference matrix $D_g$, which calculates differences between every pair of categorical levels.
+2. Construct the deviation transformation matrix $C_g$, which maps the deviation coefficients to the corresponding level effects.
+3. Multiply the two matrices to obtain $D_gC_g$.
+4. Calculate the observation-based weights $w_{rs}^{(g)}$ for each pairwise comparison.
+
+The resulting block-diagonal penalty matrix is multiplied with the diagonal weight matrix W. This gives the weighted penalty matrix WP. So, $\lambda \|WP\alpha\|_1$ will be used in the parameterized category fusion optimization objective function.
+
+The Python implimentation is shown below. We begin by defining a function that constructs the pair-difference matrices, deviation transformation matrices, and observation-based weights for all three categorical predictors.
+
+```{python}
+#| code-fold: true
+
+def create_fusion_penalty(data):
+
+    # Store the penalty matrices and weights
+    P_blocks = []
+    weight_blocks = []
+
+    # Loop through the three categorical predictors
+    for variable in ["X1", "X2", "X3"]:
+
+        series = data[variable]
+
+        # Number of categorical levels
+        levels = series.cat.categories
+        K = len(levels)
+
+        # --------------------------------------------------
+        # 1. Construct the pair-difference matrix D
+        # --------------------------------------------------
+
+        pairs = list(combinations(range(K), 2))
+
+        D = np.zeros((len(pairs), K))
+
+        for i, (r, s) in enumerate(pairs):
+            D[i, r] = 1
+            D[i, s] = -1
+
+        # --------------------------------------------------
+        # 2. Construct the deviation transformation C
+        # --------------------------------------------------
+
+        C = np.vstack([
+            np.eye(K - 1),
+            -np.ones((1, K - 1))
+        ])
+
+        # --------------------------------------------------
+        # 3. Calculate D @ C
+        # --------------------------------------------------
+
+        P_g = D @ C
+
+        P_blocks.append(P_g)
+
+        # --------------------------------------------------
+        # 4. Calculate the pairwise weights
+        # --------------------------------------------------
+
+        counts = (
+            series.value_counts()
+            .reindex(levels, fill_value=0)
+            .to_numpy()
+        )
+
+        n = len(data)
+
+        weights = np.array([
+            (1 / K) * np.sqrt((counts[r] + counts[s]) / n)
+            for r, s in pairs
+        ])
+
+        weight_blocks.append(weights)
+
+    # --------------------------------------------------
+    # 5. Combine all three penalty matrices
+    # --------------------------------------------------
+
+    P = block_diag(*P_blocks)
+
+    # Stack all pairwise weights
+    weights = np.concatenate(weight_blocks)
+
+    # Apply the weights to the penalty matrix
+    WP = weights[:, None] * P
+
+    return WP, P, weights
+```
+
+We can now apply the function to the simulated dataset and verify the resulting matrix dimensions.
+
+```{python}
+WP, P, weights = create_fusion_penalty(data)
+
+print("P shape:", P.shape)
+print("WP shape:", WP.shape)
+print("Number of weights:", len(weights))
+```
+
+The resulting WP matrix contains 238 weighted pairwise comparisons across the three categorical predictors and 30 deviation coefficients.
+
+#### Define the parameterized category fusion optimization function
+
+Now we can define a function that solves the category fusion optimization problem for a given value of $\lambda$.
+
+```{python}
+#| code-fold: true
+
+def fit_category_fusion(Z, Y, WP, lam):
+
+    # Convert inputs to NumPy arrays
+    Z = np.asarray(Z, dtype=float)
+    Y = np.asarray(Y, dtype=float).ravel()
+
+    n, p = Z.shape
+
+    # --------------------------------------------------
+    # 1. Define optimization variables
+    # --------------------------------------------------
+
+    alpha = cp.Variable(p)
+    intercept = cp.Variable()
+
+    # --------------------------------------------------
+    # 2. Define the objective function
+    # --------------------------------------------------
+
+    residuals = Y - intercept - Z @ alpha
+
+    loss = (
+        cp.sum_squares(residuals) / (2 * n)
+        + lam * cp.norm1(WP @ alpha)
+    )
+
+    # --------------------------------------------------
+    # 3. Solve the optimization problem
+    # --------------------------------------------------
+
+    problem = cp.Problem(cp.Minimize(loss))
+
+    problem.solve(
+        solver=cp.CLARABEL,
+        warm_start=True
+    )
+
+    if problem.status not in ["optimal", "optimal_inaccurate"]:
+        raise RuntimeError(
+            f"Optimization failed: {problem.status}"
+        )
+
+    return intercept.value, alpha.value
+```
+
 ### Step 2: Tune Parameters for Category Fusion & Fit Category Fusion for a Single Simulated Dataset
+
+Similar to Method 1, we will use 10-fold cross-validation to select the optimal fusion penalty term $\lambda$ to ensure consistency for comparing all methods. 
+
+The process will be:
+
+1. Divide the 200 observations into 10 folds.
+2. Use 9 folds (180 observations) to train the category fusion model.
+3. Construct the penalty matrix using only those 180 training observations.
+4. Fit the model across a grid of candidate $\lambda$ values.
+5. Predict the remaining 20 held-out observations.
+6. Calculate the held-out MSE.
+7. Repeat for all 10 folds.
+8. Average the held-out MSE across the 10 folds for every $\lambda$.
+9. Select the $\lambda_{\min}$ with the smallest average CV-MSE (or $\lambda_{1se}$).
+
+The same lambda grid from Method 1 will be used to allow for a direct comparison. This will use the same candidate lambda values that `LassoCV` considered in Method 1
+
+The Python implimentation in shown below:
+
+```{python}
+#| code-fold: true
+
+# --------------------------------------------------
+# 1. Prepare the data
+# --------------------------------------------------
+
+Z_array = Z.to_numpy()
+Y_array = np.asarray(Y).ravel()
+
+# Use the same lambda grid as Method 1
+lambda_grid = lasso_cv.alphas_.copy()
+
+# --------------------------------------------------
+# 2. Set up 10-fold cross-validation
+# --------------------------------------------------
+
+cv = KFold(
+    n_splits=10,
+    shuffle=True,
+    random_state=1
+)
+
+# Store validation MSE for every lambda and fold
+cv_mse = np.zeros((len(lambda_grid), 10))
+
+# --------------------------------------------------
+# 3. Iterate through the 10 folds
+# --------------------------------------------------
+
+for fold, (train_idx, val_idx) in enumerate(cv.split(Z_array)):
+
+    # Separate training and validation observations
+    Z_train = Z_array[train_idx]
+    Z_val = Z_array[val_idx]
+
+    Y_train = Y_array[train_idx]
+    Y_val = Y_array[val_idx]
+
+    # Recover training and validation dataframes
+    data_train = data.iloc[train_idx]
+    
+    # Construct the penalty matrix using training data only
+    WP_train, _, _ = create_fusion_penalty(data_train)
+
+    # --------------------------------------------------
+    # 4. Fit the model across all candidate lambdas
+    # --------------------------------------------------
+
+    for j, lam in enumerate(lambda_grid):
+
+        intercept_hat, alpha_hat = fit_category_fusion(
+            Z_train,
+            Y_train,
+            WP_train,
+            lam
+        )
+
+        # --------------------------------------------------
+        # 5. Predict the held-out validation observations
+        # --------------------------------------------------
+
+        Y_pred = intercept_hat + Z_val @ alpha_hat
+
+        # --------------------------------------------------
+        # 6. Calculate validation MSE
+        # --------------------------------------------------
+
+        cv_mse[j, fold] = np.mean(
+            (Y_val - Y_pred) ** 2
+        )
+
+# --------------------------------------------------
+# 7. Average CV-MSE across the 10 folds
+# --------------------------------------------------
+
+mean_cv_mse = cv_mse.mean(axis=1)
+
+# Identify lambda with minimum CV-MSE
+i_min = np.argmin(mean_cv_mse)
+
+lambda_min = lambda_grid[i_min]
+
+# Calculate standard error across the 10 folds
+cv_se = cv_mse.std(axis=1, ddof=1) / np.sqrt(10)
+
+# Find the minimum CV-MSE
+i_min = np.argmin(mean_cv_mse)
+
+# Calculate the one-standard-error threshold
+threshold = mean_cv_mse[i_min] + cv_se[i_min]
+
+# Find the largest lambda within one standard error
+i_1se = np.where(mean_cv_mse <= threshold)[0][0]
+
+lambda_1se = lambda_grid[i_1se]
+```
+
+Now that cross-validation has selected the optimal lambda, we can fit the category fusion model using the entire simulated dataset $n=200$. This time, we construct the penalty matrix using all 200 observations.
+
+```{python}
+#| code-fold: true
+
+# --------------------------------------------------
+# 1. Construct the full-data penalty matrix
+# --------------------------------------------------
+
+WP_full, P_full, weights_full = create_fusion_penalty(data)
+
+# --------------------------------------------------
+# 2. Fit category fusion across the lambda grid for CV plot
+# --------------------------------------------------
+
+alpha_path = []
+
+for lam in lambda_grid:
+
+    _, alpha = fit_category_fusion(
+        Z, Y, WP_full, lam
+    )
+
+    alpha_path.append(alpha)
+
+# --------------------------------------------------
+# 3. Fit category fusion using lambda.min
+# --------------------------------------------------
+
+intercept_fusion, alpha_fusion = fit_category_fusion(
+    Z,
+    Y,
+    WP_full,
+    lambda_min
+)
+
+# --------------------------------------------------
+# 4. Recover estimated level effects for each predictor
+# --------------------------------------------------
+
+print("Estimated intercept:", intercept_fusion)
+
+alpha1_fusion = alpha_fusion[:2]
+alpha2_fusion = alpha_fusion[2:11]
+alpha3_fusion = alpha_fusion[11:]
+
+C1 = np.vstack([np.eye(2), -np.ones((1, 2))])
+C2 = np.vstack([np.eye(9), -np.ones((1, 9))])
+C3 = np.vstack([np.eye(19), -np.ones((1, 19))])
+
+beta1_fusion = C1 @ alpha1_fusion
+beta2_fusion = C2 @ alpha2_fusion
+beta3_fusion = C3 @ alpha3_fusion
+
+# --------------------------------------------------
+# 4. Create a summary table of estimated level effects
+# --------------------------------------------------
+
+# Create a summary table of estimated level effects
+
+fusion_results = pd.concat([
+    pd.DataFrame({
+        "Predictor": "X1",
+        "Level": data["X1"].cat.categories,
+        "Estimated Effect": beta1_fusion
+    }),
+    pd.DataFrame({
+        "Predictor": "X2",
+        "Level": data["X2"].cat.categories,
+        "Estimated Effect": beta2_fusion
+    }),
+    pd.DataFrame({
+        "Predictor": "X3",
+        "Level": data["X3"].cat.categories,
+        "Estimated Effect": beta3_fusion
+    })
+], ignore_index=True)
+
+fusion_results["Estimated Effect"] = (
+    fusion_results["Estimated Effect"].round(5)
+)
+
+```
+
+```{python}
+#| code-fold: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Mean CV error and standard errors
+cvm = mean_cv_mse
+cvse = cv_se
+
+# Identify lambda.min and lambda.1se
+i_min = cvm.argmin()
+i_1se = np.where(cvm <= cvm[i_min] + cvse[i_min])[0][0]
+
+# Calculate number of nonzero pairwise differences for each lambda
+# WP_full is the weighted pair-difference matrix
+# alpha_path contains the fitted alpha coefficients for each lambda
+nnz = np.array([
+    (np.abs(WP_full @ alpha) > 1e-6).sum()
+    for alpha in alpha_path
+])
+
+x = -np.log(lambda_grid)
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+
+# Plot CV error with standard errors
+ax.errorbar(x, cvm, yerr=cvse, fmt="none",
+            ecolor="lightgray", capsize=2)
+ax.plot(x, cvm, "o", color="red", markersize=3)
+
+# Mark lambda.min and lambda.1se
+ax.axvline(x[i_min], color="black", linestyle=":")
+ax.axvline(x[i_1se], color="black", linestyle=":")
+
+ax.set_xlabel(r"$-\log(\lambda)$")
+ax.set_ylabel("Mean-Squared Error")
+
+# Top axis: number of nonzero pairwise differences
+ax2 = ax.twiny()
+ax2.set_xlim(ax.get_xlim())
+
+ticks = np.linspace(0, len(x) - 1, 10).astype(int)
+ax2.set_xticks(x[ticks])
+ax2.set_xticklabels(nnz[ticks])
+
+plt.show()
+
+print("Lambda.min:", lambda_min)
+print("Lambda.1se:", lambda_1se)
+```
+
+```{python}
+#| code-fold: true
+
+fusion_results
+
+```
+
+```{python}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.5
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+tol = 1e-5   # same fusion tolerance used for the 500 simulations
+
+# True level effects (deviation from the unweighted average of the level means)
+true_X2_means = np.array([0.5, 1, 1, 1.75, 1.75, 1.75, 2.75, 2.75, 2.75, 2.75])
+true_beta = {
+    "X1": np.zeros(3),
+    "X2": true_X2_means - true_X2_means.mean(),   # mean = 1.875
+    "X3": np.zeros(20),
+}
+
+# Estimated level effects from the single-dataset fusion fit (lambda.min)
+est_beta = {"X1": beta1_fusion, "X2": beta2_fusion, "X3": beta3_fusion}
+
+def cluster_labels(beta, tol=1e-5):
+    """Give levels the same label if their sorted effects differ by <= tol."""
+    order = np.argsort(beta)
+    labels = np.empty(len(beta), dtype=int)
+    current = 0
+    labels[order[0]] = 0
+    for prev, nxt in zip(order[:-1], order[1:]):
+        if beta[nxt] - beta[prev] > tol:
+            current += 1
+        labels[nxt] = current
+    return labels
+
+cmap = plt.get_cmap("tab20")
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharey=True)
+
+for ax, var in zip(axes, ["X1", "X2", "X3"]):
+    beta, truth = est_beta[var], true_beta[var]
+    K = len(beta)
+    levels = np.arange(1, K + 1)
+    labels = cluster_labels(beta, tol)
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+
+    # Estimated effects, coloured by estimated cluster
+    ax.scatter(levels, beta, c=[cmap(l % 20) for l in labels],
+               s=80, edgecolor="black", zorder=3)
+
+    # True effects
+    ax.scatter(levels, truth, marker="x", color="red", s=70,
+               linewidths=2, zorder=4)
+
+    ax.set_xticks(levels)
+    ax.set_xlabel("Level")
+    ax.set_title(f"{var}: {labels.max() + 1} estimated cluster(s)")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+axes[0].set_ylabel("Level effect (deviation from unweighted average)")
+
+handles = [
+    Line2D([0], [0], marker="o", color="w", markerfacecolor="lightgray",
+           markeredgecolor="black", markersize=9,
+           label="Estimate (colour = fused cluster)"),
+    Line2D([0], [0], marker="x", color="red", linestyle="None",
+           markersize=9, markeredgewidth=2, label="True effect"),
+]
+axes[0].legend(handles=handles, loc="best")
+
+plt.tight_layout()
+plt.show()
+
+```
+
+Evaluating the performance against the true model (@eq-dgm) shows:
+
+* **$X_1$:** All 3 levels have the same estimated effect, so they form 1 cluster, and every effect equals 0 (the unweighted average of the level means). A variable is dropped when all of its levels fuse into a single cluster at zero, so $X_1$ is dropped from the model. This matches the true model, which has 1 cluster.
+* **$X_2$:** The true model has 4 clusters: {1}, {2, 3}, {4, 5, 6} and {7, 8, 9, 10}. The fitted model has 8 clusters: {1}, {2, 3}, {4, 5}, {6}, {7}, {8}, {9} and {10}. Level 1 is correctly in its own cluster, and levels 2 and 3 are correctly fused. Levels 4 and 5 are fused, but level 6 is estimated slightly lower (about 0.2) and forms its own cluster. Levels 7-10 are four separate clusters whose estimates differ by about 0.1-0.15. All of the errors are under-fusion: true clusters were split, and no levels with different true effects were merged together. $X_2$ is kept in the model because its levels form several distinct clusters, matching the true model. The estimates are also shrunk toward zero compared with the truth (for example, level 1 is about -1.1 versus a true -1.375, and levels 7-10 are about 0.6-0.75 versus a true 0.875). Overall, the true cluster structure was only partly recovered in this dataset.
+* **$X_3$:** Levels other than 13 share one effect, which is essentially zero, and level 13 deviates by a very small amount, giving 2 estimated clusters instead of the true 1. Under the selection rule (a variable is dropped only when all its levels fuse into one cluster), $X_3$ is therefore kept in the model in this dataset, which is a false inclusion. Because the deviation of level 13 is very small, the effect of $X_3$ is negligible, so $X_3$ is approximately, but not exactly, dropped.
+
+* **Limitations:** With only about 20 observations per level of each categorical variable, the estimated level means are noisy, which makes levels with equal true effects harder to fuse. A single dataset can only illustrate this behaviour; the 500 simulations show how it holds on average.
 
 ### Step 3: Fit Category Fusion for a 500 Simulated Datasets
 
+The category fusion model is tuned and fit on each of the 500 simulated datasets, by repeating the previous steps in a for loop to generate 500 simulated datasets.
+
+1. Build the penalty matrix and a grid of candidate $\lambda$ values for the dataset.
+2. Run 10-fold cross-validation, building the penalty matrix from the training rows of each fold.
+3. Choose $\lambda_{\min}$, the $\lambda$ with the smallest average CV-MSE (the same rule used for the lasso in Method 1).
+4. Refit on all 200 rows at $\lambda_{\min}$.
+5. Repeat 500 times using a for loop to create 500 simulated datasets.
+6. Due to the long runtime, a csv file storing the estimates from all 500 simulated datasets will be saved and loaded.
+
+For each dataset we store: 
+
+* The chosen $\lambda$, the intercept
+* The 30 deviation coefficients $\hat\alpha$
+* The 33 level effects $\hat\beta$ (including the omitted level of each variable)
+* The number of clusters per categorical predictor (Two levels are counted as fused when their effects differ by less than 1e-5)
+
+Due to the high runtime, the code chunk for generating 500 simulated datasets using category fusion is not displayed here and can be accessed at [Code Chunk for Simulating 500 Datasets For Category Fusion](category_fusion_500_data_sim_code.qmd).
+
+```{python}
+# load the data
+fusion_simulation_results = pd.read_csv('fusion_simulation_results.csv')
+fusion_coefficient_results = pd.read_csv('fusion_coefficient_results.csv')
+fusion_level_effect_results = pd.read_csv('fusion_level_effect_results.csv')
+
+print("Number of simulations:",
+      len(fusion_simulation_results))
+
+print("Summary results shape:",
+      fusion_simulation_results.shape)
+
+print("Coefficient results shape:",
+      fusion_coefficient_results.shape)
+
+print("Level effect results shape:",
+      fusion_level_effect_results.shape)
+
+print("\nFirst 10 simulation results:")
+fusion_simulation_results.head(10)
+```
+
 ### Step 4: Evaluate the Category Fusion Performance on 500 Simulated Datasets
 
-## Method 3 - ...
+```{python}
+#| code-fold: true
+
+variables = {"X1": 3, "X2": 10, "X3": 20}
+true_variable_kept = {"X1": False, "X2": True, "X3": False}
+
+# A variable is dropped only when all of its levels fuse into ONE cluster,
+# so it is kept whenever it has 2 or more estimated clusters
+fusion_kept = pd.DataFrame({
+    var: fusion_simulation_results[f"Clusters_{var}"] > 1
+    for var in variables
+})
+
+# Percentage of simulations in which each variable was kept or dropped
+fusion_variable_selection = pd.DataFrame({
+    "Variable": list(variables),
+    "True model": [
+        "Kept" if true_variable_kept[v] else "Dropped" for v in variables
+    ],
+    "Kept (%)": [
+        100 * fusion_kept[v].mean() for v in variables
+    ],
+    "Dropped (%)": [
+        100 * (1 - fusion_kept[v].mean()) for v in variables
+    ],
+    "Correct decision (%)": [
+        100 * (fusion_kept[v] == true_variable_kept[v]).mean()
+        for v in variables
+    ],
+}).round(1)
+
+fusion_variable_selection
+```
+
+```{python}
+#| code-fold: true
+
+# Percentage of simulations in which the whole true model was recovered:
+# X2 kept, X1 and X3 dropped
+fusion_correct_model = (
+    fusion_kept["X2"]
+    & ~fusion_kept["X1"]
+    & ~fusion_kept["X3"]
+)
+
+print(f"Exactly the true set of variables selected: {100 * fusion_correct_model.mean():.1f}% of simulations")
+```
+
+```{python}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.5
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+tol = 1e-5
+
+# --------------------------------------------------
+# Truth
+# --------------------------------------------------
+true_X2_means = np.array([0.5, 1, 1, 1.75, 1.75, 1.75, 2.75, 2.75, 2.75, 2.75])
+
+true_beta = {
+    "X1": np.zeros(3),
+    "X2": true_X2_means - true_X2_means.mean(),
+    "X3": np.zeros(20),
+}
+
+# True cluster id of each level (used for the fused-pair heatmap)
+true_cluster = {
+    "X1": np.zeros(3, dtype=int),
+    "X2": np.array([0, 1, 1, 2, 2, 2, 3, 3, 3, 3]),
+    "X3": np.zeros(20, dtype=int),
+}
+
+variables = {"X1": 3, "X2": 10, "X3": 20}
+
+def get_estimates(var, K):
+    cols = [f"{var}_Level_{i}" for i in range(1, K + 1)]
+    return fusion_level_effect_results[cols].to_numpy()   # (500, K)
+
+# --------------------------------------------------
+# Figure 1: median and 2.5-97.5 percentile range of beta-hat across the 500 fits
+# --------------------------------------------------
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharey=True)
+
+for ax, (var, K) in zip(axes, variables.items()):
+    est = get_estimates(var, K)
+    lo, med, hi = np.percentile(est, [2.5, 50, 97.5], axis=0)
+    levels = np.arange(1, K + 1)
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax.errorbar(levels, med, yerr=[med - lo, hi - med], fmt="o",
+                capsize=3, color="tab:blue", label="Median and 2.5-97.5% range")
+    ax.scatter(levels, true_beta[var], marker="x", color="red", s=70,
+               linewidths=2, zorder=4, label="True effect")
+
+    ax.set_xticks(levels)
+    ax.set_xlabel("Level")
+    ax.set_title(f"{var}: category fusion across 500 simulations")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+axes[0].set_ylabel("Level effect (deviation from unweighted average)")
+axes[0].legend(loc="best")
+plt.tight_layout()
+plt.show()
+```
+
+We want to evaluate the performance of the parameterized category fusion method across 500 simulated. We want to evluate whether levels within a specific categorical variable have been fused together and whether specific categorical variables have been dropped/kept in the model. The Plots above visualize the estimated effects (estimated deviation coefficients which describes the devaiton from the unweighted average of the level means) for all levels for each categorical variable.
+
+* Each bar is the 2.5–97.5 percentile of each deviaiton coefficient $\hat\beta$ for that level across the 500 datasets. It measures how much the estimate varies from one dataset to the next.
+
+Evaluating the performance against the true model @#eq-dgm shows:
+
+* **Category Fusion Behavior:**
+
+1. **For $X_1$:** All three levels have a median effect of 0 and narrow ranges (roughly $\pm 0.1$), matching the truth that all levels are equal. On average, the levels are pulled into a single cluster.
+2. **For $X_2$:** The medians follow the four-step pattern of the true model. Level 1 sits alone, levels 2 and 3 have the same median, levels 4, 5 and 6 have the same median, and levels 7, 8, 9 and 10 have the same median. However, the ranges are wide (roughly 0.8-1.0) and the ranges of neighbouring groups nearly touch or overlap. So in individual datasets, levels from neighbouring groups can be grouped incorrectly. Equal medians within a group of levels do not by themselves show that the levels were fused. 
+3. **For $X_3$:** All twenty levels have a median effect of 0, matching the truth. The ranges (roughly $\pm 0.3$) are wider than for $X_1$, so in some datasets spurious differences between levels of $X_3$ remained.
+
+* **Variable Selection Behavior:**
+
+1. **For $X_1$:** All levels have a median deviation of 0, so on average every level equals the unweighted average of the level means. The small range for all elvels confirm that for most simulations, the levels were fused into one cluster. A variable is dropped when all of its levels fuse into one cluster at zero. 
+2. **For $X_2$:** The levels fall into several distinct clusters with effects different from one another, so $X_2$ is kept in the model, matching the true model.
+3. **For $X_3$:** All levels have a median deviation of 0, so $X_3$ is dropped in most simulations, consistent with the true model. Because the ranges are non-zero, it was not dropped in every simulation.
+
+* **Limitations:**
+
+1. **Estimation variability:** The wide $X_2$ ranges across all its levels mean that in some datasets groups are not separated correctly. This is a similar pattern for some levels which exhibit moderately wide ranges dor $X_3$.
+2. **Interpretation:** This plot summarizes estimates across simulations, so it cannot by itself show fusion within a dataset.
+
+## Method 3 - Group Lasso
+
+The **group lasso** penalizes the $L_2$ norm of the whole block of coefficients that belongs to one categorical variable. The **objective function** is given by:
+$$
+\left(\hat{\beta}_0, \hat{\beta}\right)_{\text{group}}
+= \arg\min_{\beta_0,\,\beta}\; \Big\lVert Y - \beta_0\mathbf{1} -  X\beta\Big\rVert_2^2
++ \lambda \sum_{g=1}^{3} w_g\,\lVert \beta^{(g)}\rVert_2,
+\qquad \lVert \beta^{(g)}\rVert_2 = \sqrt{\sum_{j}\bigl(\beta^{(g)}_j\bigr)^2}
+$$ {#eq-group-lasso}
+
+* $X$ is the block of design matrix columns for categorical variable $g$, and $\beta$ is the block of coefficients for those columns. There is one **group** of levels per categorical variable: $X_1$, $X_2$ and $X_3$.
+* The intercept $\beta_0$ is not penalized.
+* For categorical predictor $g$, $K$ is the number of columns in group $g$ (for a variable with $K_g$ levels, $K = K_g - 1$ under the deviation parameterization used in Method 1). So the groups have sizes 2, 9 and 19.
+
+::: {.callout-note title="The Penalty Term"}
+$\lambda$ is the penalty tuning parameter. Because the penalty acts on the length $\lVert\beta^{(g)}\rVert_2$ of a whole block of coefficients, $\lambda$ controls how many **categorical variables** stay in the model, rather than how many individual coefficients or level differences are zero.
+
+* **$\lambda=0$:** No penalty, so this is the ordinary least squares fit. All 30 coefficients are free and every variable is kept.
+* **Small $\lambda$:** Mild shrinkage of every coefficent block. Typically all three variables are still kept, including $X_1$ and $X_3$, whose coefficients only fit noise.
+* **Moderate $\lambda$:** The certain coefficient blocks, such as $X_1$ and $X_3$ in the true model, are shrunk to exactly zero all at once and leave the model, while certain coefficient blocks, such as $X_2$ in the true model, are kept (and shrunk towards zero). This is the range where the true variable selection can be recovered.
+* **Very large $\lambda$ ($\lambda\to\infty$):** Every block is exactly zero and only the intercept remains.
+:::
+
+::: {.callout-note title="The Group Weight Term"}
+**The weight is defined by:**
+
+$$
+w_g = \sqrt{K}
+$$
+
+where $K$ is the number of coefficients in group $g$, so $w_1=\sqrt{2}\approx 1.41$, $w_2=\sqrt{9}=3$ and $w_3=\sqrt{19}\approx 4.36$. A group with more coefficients has a larger norm just by chance, even when none of its coefficients has a true effect, so it would enter the model more easily. The weight $\sqrt{K}$ compensates for this so that groups of different sizes are penalized on an equal footing.
+:::
+
+::: {.callout-note title="Behavior of Group Lasso"}
+**Variable Selection Behavior - Grouping Effect:**
+Recall ordinary group lasso cannot shrink groups of coefficents (group of levels) of a categorical to be exactly zero. it can onlky set coefficients to be exactly zero individually. So, certain coefficients for a given categorical variable may be artibrarily shrunk to be exactly zero while other coefficients are shurnk near zero but still kept. Therefore ordinary lasso cannot perform variable selection. Group lasso however, has the **grouping effect**: the coefficients of a categorical variable are kept or dropped as a unit. The ordinary lasso does not have this property, and may keep only part of a categorical variable.
+
+The ordinary lasso penalty $\sum_j\lvert\beta_j\rvert$ has a kink along every coordinate axis, so each coefficient can be set to exactly zero **on its own**. The group lasso penalty depends on a block only through its Euclidean length $\lVert\beta^{(g)}\rVert_2$, which has a kink only at the origin of the block. So there are two possible outcomes for each categorical variable:
+
+* the **whole block is exactly zero**, and the variable is dropped, or
+* the block has length greater than zero, and its coefficients are shrunk **together** but are generally all non-zero.
+
+A categorical variable is dropped if and only if its block is exactly zero. (Using unweighted average deviaiton parameterization, every level of the variable equals the unweighted average of the level means). Otherwise it is kept as a whole. In our simulation the truth is that $X_1$ and $X_3$ have no effect and $X_2$ has an effect, so the group lasso should set the blocks of $X_1$ and $X_3$ to zero and keep $X_2$. Unlike the ordinary lasso, the group lasso cannot partly keep a variable, so it is well suited to the variable selection question in this study.
+:::
+
+::: {.callout-note title="Limitations of Group Lasso"}
+**No Category Fusion Behavior**
+
+The penalty does not act on the differences between levels like in cateogry fusion, and it never sets individual coefficients inside a kept block to zero. So it cannot learn that ceratin levels should be fused together such as levels 2 and 3, levels 4, 5 and 6, or levels 7, 8, 9 and 10 of $X_2$ which share the same effect in the true model. Even when the variable selection is correct, the within-variable structure is not recovered. The levels of a kept variable therefore get **distinct** estimates. For $X_2$ the group lasso should give 10 distinct effects instead of the true 4 clusters, for example levels 2 and 3 will not be fused. The only fusion is the trivial one, in which all levels of a dropped variable sit at the unweighted average, which gives 1 cluster for $X_1$ and $X_3$.
+
+**Shrinkage of Kept Variables**
+
+When using a parameterization method, all coefficients of a kept block are shrunk toward zero together. So the true effects of $X_2$ are biased toward the unweighted average when using the unweighted average deviation parameterization, or the weighted average when using weighted average deviation parameterization, or towards some arbitrary reference level mean when using reference cell.
+:::
+
+### Step 1: Parameterize the Group Lasso
+The paramaterization method used for Method 3 is the **Unweighted Average Deviation Parameterization**.
+
+#### Why Unweighted Average Deviation Parameterization?
+
+Unlike category fusion, the parameterization does matter for the group lasso. Category fusion only penalizes differences between level effects, which are the same under every parameterization. The group lasso penalizes the length $\lVert\beta^{(g)}\rVert_2$ of the coefficients themselves, so what the coefficients mean determines what is shrunk. Under reference-cell coding, the block measures the differences from an arbitrarily chosen reference level, so the shrinkage target and the results depend on that choice. Under deviation coding, the block measures the differences from the unweighted average of the level means, which is a natural baseline.
+
+We therefore choose the same parameterization as in Methods 1 and 2:
+
+* **Same design matrix as Methods 1 and 2:** Using the same deviation design matrix $Z$ means the three methods differ only in the penalty term, so differences in performance can be attributed to the penalty.
+* **A well-defined intercept:** The intercept $\hat\alpha_0$ is the unweighted average of the level means in all three methods, so the intercepts and level means are directly comparable.
+* **No dependence on the level counts:** Each level is drawn with equal probability $1/K$ in the data generation model, so the unweighted average does not depend on the observed counts $n_k$ and is the natural baseline across all 500 simulated datasets.
+* **Variable selection is easy to read:** With deviation coding, a variable is dropped exactly when its whole block of coefficients is zero.
+
+#### Mathematical Derivation of Group Lasso with Unweighted Average Deviation Parameterization
+
+::: {.callout-note title="Expressing the Group Lasso Penalty in the Deviation Coefficients"}
+
+**Step 1: The group of a categorical variable.**
+
+For categorical predictor $g$ with $K$ levels, the deviation model has $K = K_g - 1$ coefficients, which form one group:
+
+$$
+\alpha^{(g)} = \begin{bmatrix} \alpha^{(g)}_1 \\ \vdots \\ \alpha^{(g)}_{p_g} \end{bmatrix},
+\qquad \lVert\alpha^{(g)}\rVert_2 = \sqrt{\sum_{j=1}^{p_g}\bigl(\alpha^{(g)}_j\bigr)^2},
+\qquad p_g = 2,\; 9,\; 19 \text{ for } X_1, X_2, X_3.
+$$
+
+The effect of each level is the same as in Method 2: $\beta^{(g)}_r=\alpha^{(g)}_r$ for level $r=1,\dots,K_g-1$ and $\beta^{(g)}_{K_g}=-\sum_{k}\alpha^{(g)}_k$ for the omitted level.
+
+**Step 2: When is a group equal to zero?**
+
+If $\alpha^{(g)}=0$, then $\beta^{(g)}_r=0$ for $r<K_g$, and the omitted level also has $\beta^{(g)}_{K_g}=-\sum_k\alpha^{(g)}_k=0$. Since $\alpha^{(g)}_j=\mu^{(g)}_j-\bar\mu^{(g)}$, this means
+
+$$
+\lVert\alpha^{(g)}\rVert_2 = 0 \iff \mu^{(g)}_r=\bar\mu^{(g)} \text{ for all } r=1,\dots,K_g .
+$$
+
+So a whole group is zero exactly when **all levels of the variable have the same mean**, so the variable has no effect on the response. This is the condition for dropping a variable.
+
+**Step 3: The group lasso objective with deviation parameterization.**
+
+With $Z$ and $\alpha$ the same $200\times 30$ design matrix and $30\times 1$ coefficient vector as in Method 1, and the weights $w_g=\sqrt{p_g}$ defined below,
+
+$$
+\left(\hat{\alpha}_0, \hat{\alpha}\right)_{\text{group}}
+= \arg\min_{\alpha_0,\,\alpha}\; \lVert Y - \alpha_0\mathbf{1} - Z\alpha\rVert_2^2
++ \lambda \sum_{g=1}^{3} w_g\,\lVert\alpha^{(g)}\rVert_2 ,
+$$ {#eq-group-lasso-deviation}
+
+which for our three variables is
+
+$$
+\lambda\Bigl(\sqrt{2}\,\lVert\alpha^{(1)}\rVert_2 + 3\,\lVert\alpha^{(2)}\rVert_2 + \sqrt{19}\,\lVert\alpha^{(3)}\rVert_2\Bigr).
+$$
+
+Compare this with the ordinary lasso in @eq-lasso-deviation and the category fusion in @eq-fusion-deviation: the squared-error term is the same, and the only change is the penalty. The lasso penalizes each $\lvert\alpha_j\rvert$ separately, and category fusion penalizes the pair differences $\lVert WP\alpha\rVert_1$. The group lasso instead penalizes the length of each variable's block. The lasso is the special case in which every coefficient forms its own group of size one.
+
+**The weight remains the same:**
+
+$$
+w_g = \sqrt{K}, \qquad w_1=\sqrt{2}\approx 1.41,\quad w_2=3,\quad w_3=\sqrt{19}\approx 4.36 .
+$$
+
+A group with more coefficients has a larger norm just by chance, even when none of its coefficients has a true effect, so it would enter the model more easily. The weight $\sqrt{p_g}$ compensates for this, so that $X_1$, $X_2$ and $X_3$ are penalized on an equal footing.
+
+**Step 4: Meaning of the group penalty in the deviation coefficients.**
+
+* **A whole variable dropped:** $\alpha^{(g)}=0$, so every level equals the unweighted average of the level means. This is the same condition for dropping a variable as in Methods 1 and 2, but it is enforced by the penalty on all coefficients of the variable at once, instead of arising by chance as in the lasso.
+* **A variable kept:** $\lVert\alpha^{(g)}\rVert_2>0$. The coefficients of the block are shrunk toward zero (toward the unweighted average) together, and in general all of them are non-zero.
+* **Two levels with the same effect:** the penalty does not act on $\alpha^{(g)}_r-\alpha^{(g)}_s$, so there is nothing that pulls two levels toward each other. Unlike category fusion, levels are not fused.
+* **The omitted level:** its effect $-\sum_k\alpha^{(g)}_k$ is not penalized directly, but it is determined by the rest of the block, and it is zero whenever the block is zero.
+:::
+
+#### Construct the group structure and define the group lasso optimization function
+
+The group lasso is not a standard lasso, so it cannot be fit with `LassoCV`. As with category fusion, it is a convex problem and we solve it with `cvxpy`. We first record which columns of the deviation design matrix $Z$ belong to which variable and compute the weights $w_g$:
+
+```{python}
+#| code-fold: true
+
+import numpy as np
+import pandas as pd
+import cvxpy as cp
+
+def create_group_structure(columns):
+    """
+    Find the block of deviation columns belonging to each categorical variable
+    and the group weight w_g = sqrt(number of columns in the block).
+    """
+    columns = list(columns)
+    groups = {}
+    weights = {}
+
+    for variable in ["X1", "X2", "X3"]:
+
+        # Positions of this variable's deviation columns, e.g. "X2_dev_1", ...
+        idx = [i for i, c in enumerate(columns)
+               if c.startswith(f"{variable}_dev_")]
+
+        # The columns of each variable are contiguous, so a slice selects the block
+        groups[variable] = slice(min(idx), max(idx) + 1)
+        weights[variable] = np.sqrt(len(idx))
+
+    return groups, weights
+```
+
+We can now apply the function to the simulated dataset and verify the group sizes and weights.
+
+```{python}
+groups, weights = create_group_structure(Z.columns)
+
+for variable, block in groups.items():
+    print(f"{variable}: columns {block.start}-{block.stop - 1} "
+          f"(size {block.stop - block.start}), weight = {weights[variable]:.3f}")
+```
+
+Now we can define a function that solves the group lasso problem for a given value of $\lambda$.
+
+```{python}
+#| code-fold: true
+
+def fit_group_lasso(Z, Y, groups, weights, lam):
+
+    # Convert inputs to NumPy arrays
+    Z = np.asarray(Z, dtype=float)
+    Y = np.asarray(Y, dtype=float).ravel()
+
+    n, p = Z.shape
+
+    # --------------------------------------------------
+    # 1. Define optimization variables
+    # --------------------------------------------------
+
+    alpha = cp.Variable(p)
+    intercept = cp.Variable()
+
+    # --------------------------------------------------
+    # 2. Define the objective function
+    # --------------------------------------------------
+
+    residuals = Y - intercept - Z @ alpha
+
+    # One L2 norm per categorical variable, scaled by its weight w_g
+    penalty = sum(
+        weights[g] * cp.norm2(alpha[groups[g]])
+        for g in groups
+    )
+
+    loss = cp.sum_squares(residuals) / (2 * n) + lam * penalty
+
+    # --------------------------------------------------
+    # 3. Solve the optimization problem
+    # --------------------------------------------------
+
+    problem = cp.Problem(cp.Minimize(loss))
+
+    problem.solve(solver=cp.CLARABEL)
+
+    if problem.status not in ["optimal", "optimal_inaccurate"]:
+        raise RuntimeError(
+            f"Optimization failed: {problem.status}"
+        )
+
+    return intercept.value, alpha.value
+```
+
+### Step 2: Tune Parameters for Group Lasso & Fit Group Lasso for a Single Simulated Dataset
+
+Similar to Methods 1 and 2, we will use 10-fold cross-validation to select the optimal group lasso penalty term $\lambda$, to ensure consistency when comparing all methods.
+
+The process will be:
+
+1. Divide the 200 observations into 10 folds.
+2. Use 9 folds (180 observations) to train the category fusion model.
+3. Construct the penalty matrix using only those 180 training observations.
+4. Fit the model across a grid of candidate 𝜆 values.
+5. Predict the remaining 20 held-out observations.
+6. Calculate the held-out MSE.
+7. Repeat for all 10 folds.
+8. Average the held-out MSE across the 10 folds for every 𝜆.
+9. Select the 𝜆min with the smallest average CV-MSE (or 𝜆1⁢𝑠⁢𝑒).
+
+The same lambda grid from Method 1 and Method 2 will be used to allow for a direct comparison. This will use the same candidate lambda values that `LassoCV` considered in Method 1 and Method 2. The largest values of the grid give the intercept-only model (every block is zero), and the smallest values are close to the least squares fit, so the grid covers the whole range of the group lasso.
+
+The Python implementation is shown below:
+
+```{python}
+#| code-fold: true
+
+from sklearn.model_selection import KFold
+
+# --------------------------------------------------
+# 1. Prepare the data
+# --------------------------------------------------
+
+Z_array = Z.to_numpy()
+Y_array = np.asarray(Y).ravel()
+
+# Use the same lambda grid as Method 1
+lambda_grid = lasso_cv.alphas_.copy()
+
+# Groups and weights (they do not depend on the training rows)
+groups, weights = create_group_structure(Z.columns)
+
+# --------------------------------------------------
+# 2. Set up 10-fold cross-validation
+# --------------------------------------------------
+
+cv = KFold(
+    n_splits=10,
+    shuffle=True,
+    random_state=1
+)
+
+# Store validation MSE for every lambda and fold
+group_cv_mse = np.zeros((len(lambda_grid), 10))
+
+# --------------------------------------------------
+# 3. Iterate through the 10 folds
+# --------------------------------------------------
+
+for fold, (train_idx, val_idx) in enumerate(cv.split(Z_array)):
+
+    # Separate training and validation observations
+    Z_train = Z_array[train_idx]
+    Z_val = Z_array[val_idx]
+
+    Y_train = Y_array[train_idx]
+    Y_val = Y_array[val_idx]
+
+    # --------------------------------------------------
+    # 4. Fit the model across all candidate lambdas
+    # --------------------------------------------------
+
+    for j, lam in enumerate(lambda_grid):
+
+        intercept_hat, alpha_hat = fit_group_lasso(
+            Z_train,
+            Y_train,
+            groups,
+            weights,
+            lam
+        )
+
+        # --------------------------------------------------
+        # 5. Predict the held-out validation observations
+        # --------------------------------------------------
+
+        Y_pred = intercept_hat + Z_val @ alpha_hat
+
+        # --------------------------------------------------
+        # 6. Calculate validation MSE
+        # --------------------------------------------------
+
+        group_cv_mse[j, fold] = np.mean(
+            (Y_val - Y_pred) ** 2
+        )
+
+# --------------------------------------------------
+# 7. Average CV-MSE across the 10 folds
+# --------------------------------------------------
+
+group_mean_cv_mse = group_cv_mse.mean(axis=1)
+
+# Identify lambda with minimum CV-MSE
+i_min_group = np.argmin(group_mean_cv_mse)
+
+group_lambda_min = lambda_grid[i_min_group]
+
+# Calculate standard error across the 10 folds
+group_cv_se = group_cv_mse.std(axis=1, ddof=1) / np.sqrt(10)
+
+# Calculate the one-standard-error threshold
+threshold = group_mean_cv_mse[i_min_group] + group_cv_se[i_min_group]
+
+# Find the largest lambda within one standard error
+i_1se_group = np.where(group_mean_cv_mse <= threshold)[0][0]
+
+group_lambda_1se = lambda_grid[i_1se_group]
+```
+
+Now that cross-validation has selected the optimal lambda, we can fit the group lasso model using the entire simulated dataset $n=200$.
+
+```{python}
+#| code-fold: true
+
+# --------------------------------------------------
+# 1. Fit group lasso across the lambda grid for the CV and path plots
+# --------------------------------------------------
+
+group_alpha_path = []
+
+for lam in lambda_grid:
+
+    _, alpha = fit_group_lasso(
+        Z, Y, groups, weights, lam
+    )
+
+    group_alpha_path.append(alpha)
+
+# --------------------------------------------------
+# 2. Fit group lasso using lambda.min (and lambda.1se for comparison)
+# --------------------------------------------------
+
+group_intercept, group_alpha = fit_group_lasso(
+    Z, Y, groups, weights, group_lambda_min
+)
+
+_, group_alpha_1se = fit_group_lasso(
+    Z, Y, groups, weights, group_lambda_1se
+)
+
+# --------------------------------------------------
+# 3. Recover estimated level effects for each predictor
+# --------------------------------------------------
+
+print("Estimated intercept:", group_intercept)
+
+def level_effects(alpha, groups):
+    """beta_r = alpha_r for r = 1..K-1, and beta_K = -sum(alpha) for the omitted level."""
+    effects = {}
+    for variable, block in groups.items():
+        a = alpha[block]
+        effects[variable] = np.concatenate([a, [-a.sum()]])
+    return effects
+
+group_beta = level_effects(group_alpha, groups)
+group_beta_1se = level_effects(group_alpha_1se, groups)
+
+# --------------------------------------------------
+# 4. Create a summary table of estimated level effects
+# --------------------------------------------------
+
+group_results = pd.concat([
+    pd.DataFrame({
+        "Predictor": variable,
+        "Level": data[variable].cat.categories,
+        "Estimated Effect (lambda min)": group_beta[variable].round(5),
+        "Estimated Effect (lambda 1se)": group_beta_1se[variable].round(5)
+    })
+    for variable in ["X1", "X2", "X3"]
+], ignore_index=True)
+
+# --------------------------------------------------
+# 5. Create a summary table of which variables are kept
+# --------------------------------------------------
+
+group_tol = 1e-4   # a block shorter than this is treated as exactly zero
+
+block_summary = pd.DataFrame({
+    "Variable": list(groups),
+    "Block length (lambda min)": [np.linalg.norm(group_alpha[b]) for b in groups.values()],
+    "Kept (lambda min)": [np.linalg.norm(group_alpha[b]) > group_tol for b in groups.values()],
+    "Block length (lambda 1se)": [np.linalg.norm(group_alpha_1se[b]) for b in groups.values()],
+    "Kept (lambda 1se)": [np.linalg.norm(group_alpha_1se[b]) > group_tol for b in groups.values()],
+})
+```
+
+```{python}
+#| code-fold: true
+
+import matplotlib.pyplot as plt
+
+def n_nonzero_coefficients(alpha, groups, tol=1e-4):
+    """Number of non-zero coefficients: the sizes of all blocks that are kept."""
+    return sum(b.stop - b.start for b in groups.values()
+               if np.linalg.norm(alpha[b]) > tol)
+
+cvm = group_mean_cv_mse
+cvse = group_cv_se
+
+nnz = np.array([n_nonzero_coefficients(a, groups) for a in group_alpha_path])
+
+x = -np.log(lambda_grid)
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+
+# Plot CV error with standard errors
+ax.errorbar(x, cvm, yerr=cvse, fmt="none",
+            ecolor="lightgray", capsize=2)
+ax.plot(x, cvm, "o", color="red", markersize=3)
+
+# Mark lambda.min and lambda.1se
+ax.axvline(x[i_min_group], color="black", linestyle=":")
+ax.axvline(x[i_1se_group], color="black", linestyle=":")
+
+ax.set_xlabel(r"$-\log(\lambda)$")
+ax.set_ylabel("Mean-Squared Error")
+
+# Top axis: number of non-zero coefficients
+ax2 = ax.twiny()
+ax2.set_xlim(ax.get_xlim())
+
+ticks = np.linspace(0, len(x) - 1, 10).astype(int)
+ax2.set_xticks(x[ticks])
+ax2.set_xticklabels(nnz[ticks])
+ax2.set_xlabel("Number of Nonzero Coefficients")
+
+plt.show()
+
+print("Lambda.min:", group_lambda_min)
+print("Lambda.1se:", group_lambda_1se)
+```
+
+The number of non-zero coefficients along the top axis shows the grouping effect: it only takes values built from whole blocks, for example 9 for $X_2$ alone, 11 for $X_1$ and $X_2$, and 30 for all three variables.
+
+```{python}
+#| code-fold: true
+
+block_summary.round(4)
+```
+```{python}
+#| code-fold: true
+
+group_results
+```
+
+The group lasso coefficient path plot below shows the length of each variable's block as $\lambda$ decreases. Unlike the lasso coefficient paths in Method 1, each variable has one line instead of one line per level, and a variable enters the model as a whole.
+
+```{python}
+#| code-fold: true
+
+colors = {"X1": "blue", "X2": "red", "X3": "green"}
+
+fig, ax = plt.subplots(figsize=(9, 6))
+
+for variable, block in groups.items():
+
+    lengths = [np.linalg.norm(a[block]) for a in group_alpha_path]
+
+    ax.plot(
+        x, lengths, color=colors[variable], linewidth=1.8,
+        label=rf"$X_{variable[-1]}$ ({block.stop - block.start} coefficients)"
+    )
+
+ax.axvline(x[i_min_group], color="black", linestyle="--",
+           linewidth=1.5, label=r"$\lambda_{\min}$")
+ax.axvline(x[i_1se_group], color="black", linestyle=":",
+           linewidth=1.5, label=r"$\lambda_{1se}$")
+
+ax.set_xlabel(r"$-\log(\lambda)$", fontsize=12)
+ax.set_ylabel(r"Block length $\Vert\hat{\alpha}^{(g)}\Vert_2$", fontsize=12)
+ax.set_title("Group Lasso Block Length Paths by Predictor", fontsize=14)
+ax.legend(title="Predictors")
+
+# Top axis: number of non-zero coefficients
+ax_top = ax.twiny()
+ax_top.set_xlim(ax.get_xlim())
+ax_top.set_xticks(x[ticks])
+ax_top.set_xticklabels(nnz[ticks])
+ax_top.set_xlabel("Number of Nonzero Coefficients")
+
+plt.tight_layout()
+plt.show()
+```
+
+The plot below compares the estimated level effects with the true effects for the single dataset.
+
+```{python}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.5
+
+# True level effects (deviation from the unweighted average of the level means)
+true_X2_means = np.array([0.5, 1, 1, 1.75, 1.75, 1.75, 2.75, 2.75, 2.75, 2.75])
+true_beta = {
+    "X1": np.zeros(3),
+    "X2": true_X2_means - true_X2_means.mean(),
+    "X3": np.zeros(20),
+}
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharey=True)
+
+for ax, variable in zip(axes, ["X1", "X2", "X3"]):
+
+    est, est_1se, truth = group_beta[variable], group_beta_1se[variable], true_beta[variable]
+    levels = np.arange(1, len(est) + 1)
+    kept = np.linalg.norm(group_alpha[groups[variable]]) > group_tol
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+
+    # Estimates at lambda.min and lambda.1se
+    ax.scatter(levels, est, s=80, color="tab:purple",
+               edgecolor="black", zorder=3)
+    ax.scatter(levels, est_1se, s=60, marker="D", facecolors="none",
+               edgecolors="tab:orange", linewidths=1.5, zorder=3)
+
+    # True effects
+    ax.scatter(levels, truth, marker="x", color="red", s=70,
+               linewidths=2, zorder=4)
+
+    ax.set_xticks(levels)
+    ax.set_xlabel("Level")
+    ax.set_title(f"{variable}: {'kept' if kept else 'dropped'} at " + r"$\lambda_{\min}$")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+axes[0].set_ylabel("Level effect (deviation from unweighted average)")
+
+handles = [
+    Line2D([0], [0], marker="o", color="w", markerfacecolor="tab:purple",
+           markeredgecolor="black", markersize=9, label=r"Estimate at $\lambda_{\min}$"),
+    Line2D([0], [0], marker="D", color="w", markerfacecolor="none",
+           markeredgecolor="tab:orange", markersize=8, markeredgewidth=1.5,
+           label=r"Estimate at $\lambda_{1se}$"),
+    Line2D([0], [0], marker="x", color="red", linestyle="None",
+           markersize=9, markeredgewidth=2, label="True effect"),
+]
+axes[0].legend(handles=handles, loc="best")
+
+plt.tight_layout()
+plt.show()
+```
+
+Evaluating the performance against the true model (@eq-dgm) shows:
+
+* **$X_1$:** At $\lambda_{\min}$ the block of $X_1$ is shrunk to be very close to zero but not set exactly to zero. It has a very small length (about 0.04) and every level effect is near but not exactly zero. So, $X_1$ is kept in the model, which is a false inclusion. However, the level effect is nearly negligible. At $\lambda_{1se}$ the block is even smaller (about 0.02) but still not exactly zero.
+* **$X_2$:** The block is large (about 2.0) and $X_2$ is kept, matching the true model. The levels do not form clusters: all 10 estimates are distinct, even though levels with the same true effect have similar estimates (levels 2 and 3 are about -0.84 and -0.85, and levels 4, 5 and 6 range from -0.23 to 0.03). Levels 7-10 range from about 0.54 to 0.92. The estimates are also shrunk toward zero compared with the truth (for example, level 1 is about -1.08 versus a true -1.375). The true cluster structure is therefore not recovered.
+* **$X_3$:** At $\lambda_{\min}$ the block is also not zero (about 0.04, mostly from level 20), so $X_3$ is kept, which is another false inclusion with a negligible effect. At $\lambda_{1se}$ the block of $X_3$ is exactly zero and $X_3$ is dropped, matching the true model.
+
+* **Limitations:** $\lambda_{\min}$ minimizes the prediction error, which tends to keep noise variables with very small coefficients. The larger $\lambda_{1se}$ drops $X_3$, but it shrinks $X_2$ more strongly (level 1 is about -0.74). A single dataset can only illustrate this behaviour; the 500 simulations show how it holds on average. Additionally, while the plot above shows some grouping behavior of levels, it is important to rememebrs that group lasso has no fusion mechanism. Therefore, we cnanot interpret whetehr levels were fused together, 
+
+### Step 3: Fit Group Lasso for a 500 Simulated Datasets
+
+The group lasso model is tuned and fit on each of the 500 simulated datasets, by repeating the previous steps in a for loop to generate 500 simulated datasets.
+
+1. Generate a fresh dataset and its deviation-coded design matrix.
+2. Run 10-fold cross-validation over the same $\lambda$ grid used in Methods 1 and 2.
+3. Choose $\lambda_{\min}$, the $\lambda$ with the smallest average CV-MSE.
+4. Refit on all 200 rows at $\lambda_{\min}$.
+5. Repeat 500 times using a for loop to create 500 simulated datasets.
+6. Due to the long runtime, a csv file storing the estimates from all 500 simulated datasets will be saved and loaded.
+
+The same cross-validation fold assignments from Mehtod 1 and Method 2 to allow for direct comparison. Method 1 used a random seed of (`random_state=1`). Method 2 used a random seed of (`SeedSequence(2344)`). Method 3 will use a different random seed of (`SeedSequence(9876)`).
+
+For each dataset we store:
+
+* The chosen $\lambda$, the intercept and the minimum CV-MSE
+* The 30 deviation coefficients $\hat\alpha$
+* The 33 level effects $\hat\beta$ (including the omitted level of each variable)
+* The block length $\lVert\hat\alpha^{(g)}\rVert_2$ of each categorical predictor, and whether it is kept. A variable is dropped when its whole block is zero. 
+
+Due to the high runtime, the code chunk for generating 500 simulated datasets using group lasso is not displayed here and can be accessed at [Code Chunk for Simulating 500 Datasets For Group Lasso](group_lasso_500_data_sim_code.qmd).
+
+```{python}
+# load the data
+group_simulation_results = pd.read_csv('group_simulation_results.csv')
+group_coefficient_results = pd.read_csv('group_coefficient_results.csv')
+group_level_effect_results = pd.read_csv('group_level_effect_results.csv')
+
+print("Number of simulations:",
+      len(group_simulation_results))
+
+print("Summary results shape:",
+      group_simulation_results.shape)
+
+print("Coefficient results shape:",
+      group_coefficient_results.shape)
+
+print("Level effect results shape:",
+      group_level_effect_results.shape)
+
+print("\nFirst 10 simulation results:")
+group_simulation_results.head(10)
+```
+
+### Step 4: Evaluate the Group Lasso Performance on 500 Simulated Datasets
+
+```{python}
+#| code-fold: true
+
+variables = {"X1": 3, "X2": 10, "X3": 20}
+true_variable_kept = {"X1": False, "X2": True, "X3": False}
+
+# Percentage of simulations in which each variable was kept or dropped
+variable_selection = pd.DataFrame({
+    "Variable": list(variables),
+    "True model": [
+        "Kept" if true_variable_kept[v] else "Dropped" for v in variables
+    ],
+    "Kept (%)": [
+        100 * group_simulation_results[f"Kept_{v}"].mean() for v in variables
+    ],
+    "Dropped (%)": [
+        100 * (1 - group_simulation_results[f"Kept_{v}"].mean()) for v in variables
+    ],
+    "Correct decision (%)": [
+        100 * (group_simulation_results[f"Kept_{v}"] == true_variable_kept[v]).mean()
+        for v in variables
+    ],
+}).round(1)
+
+variable_selection
+```
+
+```{python}
+#| code-fold: true
+
+# Percentage of simulations in which the whole true model was recovered:
+# X2 kept, X1 and X3 dropped
+correct_model = (
+    group_simulation_results["Kept_X2"]
+    & ~group_simulation_results["Kept_X1"]
+    & ~group_simulation_results["Kept_X3"]
+)
+
+print(f"Exactly the true set of variables selected: {100 * correct_model.mean():.1f}% of simulations")
+```
+
+```{python}
+#| code-fold: true
+#| fig-width: 15
+#| fig-height: 4.5
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# --------------------------------------------------
+# Truth
+# --------------------------------------------------
+true_X2_means = np.array([0.5, 1, 1, 1.75, 1.75, 1.75, 2.75, 2.75, 2.75, 2.75])
+
+true_beta = {
+    "X1": np.zeros(3),
+    "X2": true_X2_means - true_X2_means.mean(),
+    "X3": np.zeros(20),
+}
+
+def get_group_estimates(var, K):
+    cols = [f"{var}_Level_{i}" for i in range(1, K + 1)]
+    return group_level_effect_results[cols].to_numpy()   # (500, K)
+
+# --------------------------------------------------
+# Median and 2.5-97.5 percentile range of beta-hat across the 500 fits
+# --------------------------------------------------
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharey=True)
+
+for ax, (var, K) in zip(axes, variables.items()):
+    est = get_group_estimates(var, K)
+    lo, med, hi = np.percentile(est, [2.5, 50, 97.5], axis=0)
+    levels = np.arange(1, K + 1)
+    kept_pct = 100 * group_simulation_results[f"Kept_{var}"].mean()
+
+    ax.axhline(0, color="gray", linestyle="--", linewidth=0.8)
+    ax.errorbar(levels, med, yerr=[med - lo, hi - med], fmt="o",
+                capsize=3, color="tab:purple", label="Median and 2.5-97.5% range")
+    ax.scatter(levels, true_beta[var], marker="x", color="red", s=70,
+               linewidths=2, zorder=4, label="True effect")
+
+    ax.set_xticks(levels)
+    ax.set_xlabel("Level")
+    ax.set_title(f"{var}: group lasso across 500 simulations\nkept in {kept_pct:.1f}% of simulations")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+axes[0].set_ylabel("Level effect (deviation from unweighted average)")
+axes[0].legend(loc="best")
+plt.tight_layout()
+plt.show()
+```
+
+Evaluating the performance against the true model (@eq-dgm) shows:
+
+* **Variable Selection Behavior:**
+
+1. **$X_1$:** $X_1$ was kept in **91.4%** of the 500 datasets, so it was falsely included in most simulations. In the remaining **8.6%** the whole block was exactly zero. therefore, the level means were found equal to the unweighted avergae of the level means 8.6% of the time, and $X_1$ was dropped. this corresponds to the true model. The percentile range is narrow and centered near zero for every level, so when $X_1$ is falsely kept its effects are small.
+2. **$X_2$:** $X_2$ was kept in **100%** of the 500 datasets which matched the true matching the true model. The percentile range however is wide, showing that 
+3. **$X_3$:** $X_3$ was kept in **67** of the 500 datasets, so it was falsely included in most simulations. In the remaining **33%** the whole block was exactly zero. therefore, the level means were found equal to the unweighted avergae of the level means 333% of the time, and $X_3$ was dropped. this corresponds to the true model. The percentile range is relatively narrow and centered near zero for every level except for level 20 which exhibits a wide range. 
+
+Overall, the group lasso recovered exactly the true set of variables ($X_2$ kept, $X_1$ and $X_3$ dropped) in **3.6%** of the datasets.
+
+* **Category Fusion Behavior:**
+
+The medians of $X_2$ follow the true groups {1}, {2,3}, {4,5,6} and {7,8,9,10}, but this is not fusion. The group lasso never fuses levels within a kept variable, so each level keeps its own estimate. Levels with equal true effects have similar medians because they are exchangeable (they have the same true effect and are drawn the same way), not because the method ties them together. Within a dataset the 10 estimates of $X_2$ are all distinct, so the true cluster structure is not recovered.
+
+* **Limitations:**
+
+1. **No fusion:** The group lasso decides about whole variables, not individual levels. This makes it good at selecting $X_2$, but it cannot merge levels of $X_2$ into the true four clusters. 
+2. **Kept variable bias:** It also shrinks the kept coefficients toward zero. Thus, shrinking the level effects towards the unwieghted average of the level means. So, the medians of $X_2$ are biased toward the unweighted average of the level means.
+
+## Conclusion
+
+The ordinary lasso, nominal category fusion, and group lasso were each fit with the unweighted average deviation parameterization and tuned by 10-fold cross-validation ($\lambda_{\min}$) all using the same grid of $\lambda$. Each was evaluated on 500 simulated datasets from the data generation model in @eq-dgm, where only $X_2$ matters and its 10 levels form 4 true clusters: {1}, {2, 3}, {4, 5, 6} and {7, 8, 9, 10}.
+
+### Variable selection
+
+All three methods kept $X_2$ in 100% of simulations. The methods differ in how often they wrongly kept the noise variables $X_1$ and $X_3$.
+
+| Method | $X_1$ dropped (correct) | $X_2$ kept (correct) | $X_3$ dropped (correct) | Percetange of Datasets Achieving Truth |
+|---|---|---|---|---|
+| Ordinary lasso | 8.8% | 100% | 1.6% | 0.2% |
+| Category fusion | 52.4% | 100% | 8.6% | 6.0% |
+| Group lasso | 8.6% | 100% | 33% | 3.6% |
+
+* **Ordinary lasso** sets coefficients to zero individually, so a variable is dropped only when all of its coefficients are zero together. The lasso kept $X_1$ and $X_3$ only partly, which is not a clean keep/drop decision.
+* **Group lasso** keeps or drops a whole variable, so it avoids partial selection. Howevre, it had instances of falsely keeping $X_1$ and $X_3$ for some simulated datasets.
+* **Category fusion** recovered the true set of variables most often (6.0%). A variable is dropped only when all its levels fuse into one cluster, so $X_1$ and $X_3$ were dropped in 8.6% and 3.6% of datasets respectfully.
+
+### Category fusion
+
+* **Ordinary lasso and group lasso cannot fuse levels.** The lasso ties levels together only when both are shrunk to exactly zero. The group lasso never ties levels within a kept variable. For both, the medians of $X_2$ follow the true model but only because levels with equal true effects are exchangeable. 
+* **Category fusion is the only method that can recover the cluster structure.** Its medians for $X_2$ follow the true model, and for $X_1$ and $X_3$ they sit at 0. The median level effect ranges for $X_2$ were the most wide compared to $X_1$ and $X_3$, and neighbouring groups nearly overlap.
+
+### Which method to use
+
+| Goal | Best method |
+|---|---|
+| Decide which variables matter | Group lasso or Category fusion |
+| Find which levels belong together | Category fusion (the only method with this ability) |
+| Benchmark | Ordinary lasso (not suited to either goal for categorical predictors) |
+
+### Caveats
+
+* **There is bias in kept variables:** All three methods shrink the kept $X_2$ effects toward the unweighted average of the level means, so level effects are biased toward zero. 
+* **The model comparison is not direct:** it is important to note that each method used a different set of 500 simulated datasets since each used its own unqiue seed. So, this is not a direct comparison.
